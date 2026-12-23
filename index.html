@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<title>শহরে চোর কে?</title>
+<meta name="claude:search" content="A Bangla social deduction party game like Among Us set in a cartoon town. Players walk around a top-down town map by tapping; honest townsfolk do chores to light up the town while hidden thieves steal from shops when nobody is watching and travel through manholes. Witnesses report, everyone argues in a chat box and votes someone out with a kick animation. This page plays solo against bots.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--teal:#07545c;--deep:#043c42;--pink:#f0517c;--paper:#fffdf7;--ink:#13292c;--sun:#ffd03b;--red:#c81e3a;--line:#d5dfdc}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--teal);color:var(--ink);font:16px/1.5 "Hind Siliguri","Noto Sans Bengali",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-weight:800;line-height:1.15;margin:0}
+button,input{font:inherit;color:inherit;min-height:46px;border-radius:10px;border:2px solid var(--ink);padding:8px 16px;background:#fff}
+button{font-weight:600;cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}button:active:not(:disabled){transform:translateY(3px);box-shadow:none}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--sun)}button.bad{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+p{margin:0}ul{list-style:none;margin:0;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;max-width:760px;margin:auto;display:flex;flex-direction:column}
+#sky{position:relative;background:var(--pink);flex:none}
+#sky svg{display:block;width:100%;height:auto;aspect-ratio:300/130;max-height:38vh}
+#sun{transition:transform 1.4s ease}#night,#stars{transition:opacity 1.4s}#sk1,#sk2{transition:stop-color 1.4s}
+.win{fill:#2a2350;transition:fill .4s}.win.on{fill:#fff27a}.win.fl{animation:fl .9s}
+.rays,.wh{animation:turn 24s linear infinite;transform-box:fill-box;transform-origin:center}.wh{animation-duration:.9s}
+.cl{animation:cl linear infinite}.bw{animation:flap .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.tr{animation:sway 3.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.sm{animation:sm 4s linear infinite;transform-box:fill-box;transform-origin:center}
+.rk{animation:ride 17s linear infinite}.rb{animation:bump .35s ease-in-out infinite alternate}
+.ch .bd{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.ch .ey{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes turn{to{transform:rotate(360deg)}}@keyframes cl{from{transform:translateX(-60px)}to{transform:translateX(320px)}}
+@keyframes flap{to{transform:scaleY(-.5)}}@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes sm{from{transform:translate(0,0) scale(.5);opacity:.8}to{transform:translate(7px,-24px) scale(1.7);opacity:0}}
+@keyframes ride{from{transform:translateX(-45px)}to{transform:translateX(320px)}}@keyframes bump{to{transform:translateY(-1px)}}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-1.5px) scale(1.03,.97)}}
+@keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
+@keyframes fl{0%,30%,60%{fill:#fff27a}15%,45%,100%{fill:#2a2350}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+main>section{animation:rise .35s ease-out}#msgs li{animation:rise .25s ease-out}
+#hud div{box-shadow:0 3px 0 var(--ink)}#hud .down{animation:popd .7s}#hud .up{animation:popu .7s}
+@keyframes popd{30%{transform:scale(1.25);background:#ffb3c0}}@keyframes popu{30%{transform:scale(1.25);background:#b8f0c8}}
+#conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}#conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#reveal{position:fixed;inset:0;background:rgba(4,40,46,.82);display:grid;place-items:center;padding:20px;z-index:5}
+.rv{border:3px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 var(--ink);padding:22px;max-width:340px;width:100%;text-align:center;display:grid;gap:8px;justify-items:center;animation:flip .7s cubic-bezier(.2,1.4,.4,1) both}
+.rv.corrupt{background:#ffe1e6}.rv.honest{background:#dff5f1}#rvc svg{width:130px;height:130px}#rvn{font-size:42px}.rv.corrupt #rvn{color:var(--red)}.rv.honest #rvn{color:var(--teal)}
+@keyframes flip{from{transform:perspective(600px) rotateY(90deg) scale(.6);opacity:0}}
+#hud{position:absolute;inset:10px 14px auto;display:flex;justify-content:space-between;align-items:start;color:var(--ink)}
+#hud div{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:2px 12px;font-weight:600}
+#hud b{font:800 26px/1.2 "Baloo Da 2",sans-serif}
+main{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper)}
+main>section{padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1 1 150px}
+label{display:grid;gap:4px;font-weight:600}
+</style></head><body>
+<!--MODE--><script src="engine.js"></script>
+<div id="app">
+<header id="sky"><svg id="town" viewBox="0 0 300 130" preserveAspectRatio="xMidYMax slice" role="img" aria-label="শহর: প্রতিটা আলো জ্বলা জানালা এক পয়েন্ট"></svg>
+<div id="hud" hidden><div>শহর <b id="pts"></b></div><div id="clock"></div></div></header>
+<main>
+<section id="s-join">
+ <h1 style="font-size:40px">শহরে চোর কে?</h1>
+ <p>শহরে ঘুরে কাজ করুন, চোরকে হাতেনাতে ধরুন, চ্যাটে তর্ক করে ভোটে বের করে দিন। চোররা কিন্তু ম্যানহোল দিয়ে পালায়!</p>
+ <label>আপনার নাম<input id="name" maxlength="16" autocomplete="nickname"></label>
+ <div><b>আপনি কে?</b><div class="gpick" id="gpick" role="radiogroup" aria-label="ছেলে না মেয়ে"><button data-g="m" role="radio" aria-checked="false"><span id="gm"></span>ছেলে</button><button data-g="f" role="radio" aria-checked="false"><span id="gf"></span>মেয়ে</button></div></div>
+ <div id="online" class="row"><label class="grow">রুমের কোড<input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="যেমন KTRM"></label><button id="join" class="main" style="align-self:end">রুমে ঢুকুন</button></div>
+ <button id="create">নতুন রুম খুলুন</button>
+ <p id="localnote" hidden>এটা একা খেলে দেখার ভার্সন, বাকি সবাই বট।</p>
+</section>
+
+<style>
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.who li,.who button{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:5px 9px;border:2px solid var(--line);border-radius:10px;background:#fff;text-align:start;font-weight:600;line-height:1.2}
+.who svg{width:44px;height:44px;flex:none}.who small{display:block;font-weight:400;font-size:13px}.who .x{width:auto;min-height:36px;padding:2px 10px;margin-inline-start:auto;border-color:var(--line)}
+.who .on{border-color:var(--ink);background:var(--sun)}.who .gone{opacity:.5}
+.step{display:flex;align-items:center;gap:10px;justify-content:space-between}.step span{display:flex;align-items:center;gap:8px}.step b{min-width:2.2em;text-align:center;font-size:20px}.step button{width:46px;padding:0}
+details{border-top:2px solid var(--line);padding-top:10px}summary{font-weight:600;min-height:32px;cursor:pointer}details li{padding:3px 0}
+</style>
+<section id="s-lobby" hidden>
+ <div class="row" id="invite"><div class="grow">রুমের কোড<div class="big" id="showcode" style="font-size:40px;letter-spacing:.08em"></div></div><button id="copy" class="main">লিংক কপি করুন</button></div>
+ <h2 id="count" style="font-size:22px"></h2><p id="turns"></p><ul class="who" id="lobbyWho"></ul>
+ <div id="hostbox" style="display:grid;gap:10px">
+  <div class="step">শহরের শুরু <span><button data-adj="-1" aria-label="কমান">−</button><b id="st"></b><button data-adj="1" aria-label="বাড়ান">+</button></span></div>
+  <div class="step">তর্কের সময় (মিনিট) <span><button data-min="-1" aria-label="কমান">−</button><b id="mn"></b><button data-min="1" aria-label="বাড়ান">+</button></span></div>
+  <div class="row"><button id="addbot" class="grow">বট যোগ করুন</button><button id="start" class="main grow">খেলা শুরু</button></div>
+ </div><p id="waithost">রুমের মালিক খেলা শুরু করলে আপনার ভূমিকা দেখাবে।</p>
+ <details><summary>নিয়ম</summary><ul>
+ <li>সবাই শহরে ঘুরে বেড়ায়। যেখানে ট্যাপ করবেন, সেখানে হেঁটে যাবেন। আপনি শুধু আশেপাশের অল্প জায়গা দেখতে পান।</li>
+ <li>সৎরা নিজের কাজ (বাতি ঠিক করা, ময়লা পরিষ্কার…) করে শহরের পয়েন্ট বাড়ায়, আর প্রতি কাজে নিজে ১ পয়েন্ট পায়। কাজের পয়েন্ট শহরের হিসাবে কিছুক্ষণ পরপর একসাথে যোগ হয়। লক্ষ্যে পৌঁছালে সৎরা জেতে।</li>
+ <li>দুর্নীতিবাজরা দোকানে চুরি করে, প্রতি চুরিতে শহর ২ পয়েন্ট হারায় আর চোর নিজে ২ পয়েন্ট পায়। ধরা না পড়তে তারা কাজের ভানও করতে পারে, যা দেখতে আসল কাজের মতোই। সৎরাও চাইলে চুরি করতে পারে: নিজের পয়েন্ট বাড়বে, কিন্তু শহরের কমবে, আর খেলা শেষে নামের পাশে লেখা থাকবে "ধান্দাবাজ"। শুধু তারাই ম্যানহোলে নেমে সুড়ঙ্গ দিয়ে অন্য ম্যানহোলের নিচে যেতে পারে, ঢাকনার নিচ থেকে উঁকি দিয়ে আশেপাশে কেউ আছে কি না দেখে সুবিধামতো উঠতে পারে।</li>
+ <li>দুর্নীতিবাজদের আরও পয়েন্ট: প্রতিটা মিটিং থেকে টিকে গেলে +২; কোনো সৎ মানুষকে ভোটে বের করাতে পারলে, যে দুর্নীতিবাজরা তাকে ভোট দিয়েছিল তারা প্রত্যেকে +৩; ল্যাম্পপোস্টে গিয়ে বাতি নিভিয়ে দিলে +১। বাতি নিভলে সৎরা কিছুক্ষণ কম দেখে, যেকোনো ল্যাম্পপোস্টে গিয়ে ঠিক করলে +১।</li>
+ <li>কাউকে চুরি করতে বা ম্যানহোলে ঢুকতে দেখলে, বা লুট হওয়া দোকান পেলে রিপোর্ট করুন। শহর ভবনের ঘণ্টা বাজিয়েও একবার মিটিং ডাকা যায়।</li>
+ <li>মিটিংয়ে চ্যাটে তর্ক, তারপর ভোট। যার নামে সবচেয়ে বেশি ভোট, সে বের হয়। সৎ কেউ বের হলে শহর ৩ পয়েন্ট হারায়।</li>
+ <li>শহর ০ হলে, বা দুর্নীতিবাজরা সৎদের সমান হয়ে গেলে দুর্নীতিবাজরা জেতে। সব দুর্নীতিবাজ ধরা পড়লে সৎরা জেতে।</li></ul></details>
+</section>
+
+<style>
+#role{flex:none;padding:8px 16px;background:var(--deep);color:#fff;display:flex;gap:4px 14px;flex-wrap:wrap;justify-content:space-between}#role.corrupt{background:var(--red)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cards button{min-height:150px;display:grid;place-content:center;justify-items:center;gap:6px;font-size:22px}.cards svg{width:64px;height:64px}.cards small{font-weight:400;font-size:14px}
+.cards button.off{opacity:.35}.cards button[aria-pressed=true]{outline:4px solid var(--pink);outline-offset:3px}.cards svg{transition:transform .25s}.cards button:hover:not(:disabled) svg{transform:rotate(-10deg) scale(1.12)}
+#tally li{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:10px;align-items:center;padding:3px 0}#tally b{overflow-wrap:anywhere}#tally i{height:16px;background:var(--pink);border:2px solid var(--ink);border-radius:4px}
+</style>
+<style>
+#role{align-items:center}
+.gpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.gpick button{display:grid;justify-items:center;gap:2px;padding:8px;font-size:18px}.gpick button[aria-checked=true]{background:var(--sun);outline:3px solid var(--pink);outline-offset:2px}.gpick svg{width:70px;height:70px}
+.who .top{border-color:var(--ink);background:#ffe9a8}.dh{background:#fff1d6;border:2px solid #f47b2a;border-radius:10px;padding:10px 12px}#snd{min-height:34px;padding:2px 10px;font-size:13px;background:transparent;color:#fff;border-color:#fff;box-shadow:none}
+#nface svg{width:40px;height:40px;display:block}#news{justify-content:flex-start}#news button{margin-inline-start:auto}
+#flash .fl1{display:flex;align-items:flex-end;gap:6px}#flash .ch{width:120px;height:120px;animation:none}#flash{animation-duration:2.8s}
+#mood{display:grid;gap:18px;border-top:2px solid var(--line);padding-top:14px}#mood h3{margin:0 0 4px;font:800 20px/1.2 "Baloo Da 2","Hind Siliguri",sans-serif}#mood p.k{margin:0 0 6px;font-size:14px;color:#4a5a5d}
+#mood .row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}#mood .row svg{width:32px;height:32px}
+#mood .chips{display:flex;flex-wrap:wrap;gap:4px}#mood .chips span{background:#ffe1e6;border:1.5px solid var(--red);border-radius:999px;padding:0 9px;font-size:14px}
+#mood .bar{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0}#mood .bar i{height:16px;border:2px solid var(--ink);border-radius:4px;background:var(--red)}#mood .bar.g i{background:#14a3a8}#mood .bar b{overflow-wrap:anywhere}
+</style>
+<div id="role" hidden><b id="rname"></b><span id="rinfo"></span><button id="snd" aria-label="শব্দ চালু বা বন্ধ"></button></div>
+<style>
+#app.roam #sky{display:none}
+#s-play{flex:1;min-height:0;padding:0!important;position:relative;overflow:hidden;background:#0c1530;touch-action:none;user-select:none;-webkit-user-select:none}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#fogd{position:absolute;inset:0;pointer-events:none}#gl{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none}#gl img{display:block;width:100%;height:100%}#world{will-change:transform}
+.pl .ch .bd,.pl .ch .ey{animation:none}
+#phud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;justify-content:space-between;align-items:start;pointer-events:none}
+#phud>div,#pjob{background:var(--paper);border:2px solid var(--ink);border-radius:10px;padding:4px 10px;box-shadow:0 3px 0 var(--ink);font-weight:600}
+#bar{display:grid;gap:3px;min-width:150px;font-size:14px}#bar i{display:block;height:11px;border:2px solid var(--ink);border-radius:6px;background:#2a2350;overflow:hidden}#bar em{display:block;height:100%;background:#ffd03b;transition:width .6s}
+#bar.down{animation:popd .7s}#bar.up{animation:popu .7s}
+#pjob{position:absolute;top:66px;left:8px;max-width:calc(100% - 16px);font-size:14px;pointer-events:none;display:flex;gap:8px;align-items:center}
+#pjob svg{width:22px;height:22px;flex:none}
+#pacts{position:absolute;left:8px;right:8px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#pacts button{min-height:54px;font-size:17px;position:relative;overflow:hidden;isolation:isolate;max-width:100%;line-height:1.2}
+#pacts small{display:block;font-size:12px;font-weight:400}
+#pacts .bad{background:var(--red);color:#fff}#pacts .steal{background:var(--sun)}#pacts .pulse{animation:pulse .7s infinite alternate}
+#pacts .busy{background:#fff}#pacts .busy i{position:absolute;left:0;top:0;bottom:0;width:0;background:#8fdcd2;z-index:-1}
+#ptoast{position:absolute;top:104px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 14px;font-weight:600;text-align:center;width:max-content;max-width:90%;pointer-events:none}
+#under{position:absolute;left:8px;right:8px;bottom:8px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:12px;display:grid;gap:8px;box-shadow:0 5px 0 var(--ink)}
+#under div{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}#under .up{grid-column:1/-1;min-height:54px;font-size:18px}#under small{font-weight:400}
+.peek{animation:peek 1.6s ease-in-out infinite alternate}@keyframes peek{from{transform:translateX(-2px)}to{transform:translateX(2px)}}#under button{min-height:46px;font-size:15px}
+#flash{position:fixed;inset:0;display:grid;place-items:center;align-content:center;gap:6px;background:rgba(200,30,58,.9);z-index:7;color:#fff;text-align:center;animation:flash 2s both;pointer-events:none;padding:20px}
+#flash b{font:800 52px/1 "Baloo Da 2",sans-serif}#flash svg{width:90px;height:90px;animation:ring .25s 6 alternate}
+@keyframes flash{0%{opacity:0;transform:scale(1.3)}10%,82%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes ring{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes pulse{to{transform:scale(1.05)}}
+.pl .wk{transform-box:fill-box;transform-origin:50% 100%}.pl.mv .wk{animation:wad .3s ease-in-out infinite alternate}
+.pl.lf .fl{transform:scaleX(-1)}.pl.gh{opacity:.5}
+@keyframes wad{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(8deg) translateY(-2px)}}
+.nm{font:600 12px "Hind Siliguri",sans-serif;fill:#13292c;paint-order:stroke;stroke:#fffdf7;stroke-width:3.5px;stroke-linejoin:round}.nm.mate{fill:#c81e3a}.nm.me{font-weight:800}
+.gear{animation:turn 1.2s linear infinite;transform-box:fill-box;transform-origin:center}.hop{animation:hop2 .3s ease-in-out infinite alternate}
+@keyframes hop2{to{transform:translateY(-4px)}}
+.rip{animation:rip 3.2s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes rip{from{transform:scale(.3);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.mk{animation:mk .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes mk{from{transform:scale(.85);opacity:.6}to{transform:scale(1.15);opacity:1}}
+.tap{animation:tap .55s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes tap{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
+.duck{animation:duck 14s ease-in-out infinite alternate}@keyframes duck{to{transform:translate(-60px,10px)}}
+</style>
+<section id="s-play" hidden>
+ <div id="gl"></div><svg id="map" role="img" aria-label="শহরের মানচিত্র: যেখানে ট্যাপ করবেন, সেখানে হেঁটে যাবেন"><defs><radialGradient id="fhG"><stop offset=".8" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><radialGradient id="water" cx=".4" cy=".35"><stop offset="0" stop-color="#8fe0ff"/><stop offset="1" stop-color="#3a9bd1"/></radialGradient><mask id="fm" maskUnits="userSpaceOnUse" x="-50" y="-50" width="6000" height="6000"><rect id="fmr" x="-50" y="-50" width="6000" height="6000" fill="#fff"/><circle id="fh" fill="url(#fhG)"/></mask></defs>
+ <g id="world"><g id="ground"></g><g id="lootL"></g><g id="markL"></g><g id="ents"></g><g id="fxL"></g></g><g id="ptr"></g></svg><div id="fogd"></div>
+ <div id="phud"><div id="bar"><span>শহর <b id="ppts"></b> · লক্ষ্য <span id="pgoal"></span></span><i><em id="pfill"></em></i></div><div id="ptime"></div></div>
+ <div id="pjob"></div><div id="ptoast" hidden></div><div id="pacts"></div>
+ <div id="under" hidden><b id="utext"></b><small>অন্য ম্যানহোলে যেতে নিচের নাম বা মানচিত্রে লাল ম্যানহোল চাপুন।</small><div id="uexits"></div></div>
+</section>
+<section id="s-vote" hidden><h2 id="vtitle" style="font-size:26px">কে দুর্নীতিবাজ হতে পারে?</h2><div class="who" id="voteWho"></div><button id="skip">কাউকে না</button></section>
+<style>
+#cine{position:fixed;inset:0;z-index:8;background:#000;display:grid;place-items:center;opacity:0;visibility:hidden;animation:cine 11.5s both}
+@keyframes cine{0%,94%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+#shot{width:min(94vw,640px);opacity:0;animation:shot 11.5s both}#shot svg{display:block;width:100%;border-radius:10px}
+@keyframes shot{0%{opacity:0}6%,61%{opacity:1}67%,100%{opacity:0}}
+#verdict{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;padding:24px;text-align:center;color:#fff;opacity:0;animation:verd 11.5s both}
+#verdict svg{width:150px;height:150px}#verdict b{font:800 clamp(30px,8vw,46px)/1.1 "Baloo Da 2","Hind Siliguri",sans-serif}#verdict span{font-size:18px;max-width:420px}
+#verdict.corrupt b{color:#ff8fa3}#verdict.honest b{color:#8fdcd2}
+#verdict em{display:inline-block;font:800 clamp(24px,6.6vw,38px)/1.2 "Baloo Da 2","Hind Siliguri",sans-serif;font-style:normal;padding:6px 14px;margin:6px 0;max-width:88vw;border:4px solid currentColor;border-radius:14px;transform:rotate(-5deg);opacity:0;animation:stamp 11.5s both}
+#verdict.honest em{color:#ffd03b}#verdict.corrupt em{color:#8fe36b}
+@keyframes stamp{0%,75%{opacity:0;transform:scale(2.3) rotate(-16deg)}79%{opacity:1;transform:scale(.92) rotate(-4deg)}81%,100%{opacity:1;transform:rotate(-5deg)}}
+#verdict span{opacity:0;animation:sub 11.5s both}@keyframes sub{0%,80%{opacity:0}84%,100%{opacity:1}}
+@keyframes verd{0%,67%{opacity:0;transform:scale(.85)}73%,100%{opacity:1;transform:none}}
+#cskip{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));background:transparent;color:#fff;border-color:#fff;box-shadow:none;min-height:40px}
+#shot .k{animation-duration:5.4s;animation-delay:.6s;animation-fill-mode:both;animation-timing-function:ease-in-out}
+#cam{transform-box:view-box;transform-origin:120px 95px;animation-name:cam}
+#arm{transform:translate(-20px,-140px);animation-name:arm}
+#vic{opacity:0;transform:translate(152px,-5px);animation-name:vic;animation-timing-function:linear!important}
+#vsp{transform-box:fill-box;transform-origin:center;transform:rotate(540deg) scale(.3);animation-name:vsp;animation-timing-function:linear!important}
+#vsh{transform-box:fill-box;transform-origin:50% 0;animation:sh .15s 1.6s 7 alternate both}
+#vsq{transform-box:fill-box;transform-origin:0 60%;animation-name:vsq}
+#kleg{transform-box:view-box;transform-origin:-60px 70px;transform:translateX(-230px);animation-name:kleg}
+#spd{opacity:0;animation-name:spd}
+#hit{opacity:0;transform-box:fill-box;transform-origin:center;animation-name:hit}
+#wflash{opacity:0;animation-name:wf}
+#door{transform-box:fill-box;transform-origin:100% 50%;animation-name:door}
+#room{animation-name:room}#exc{opacity:0;animation-name:exc}
+#b1,#b2{opacity:0;transform-box:fill-box;transform-origin:center}#b1{animation-name:b1}#b2{animation-name:b2}
+@keyframes cam{0%,26%{transform:none}36%{transform:scale(1.2)}55%{transform:scale(1.26)}64%,100%{transform:none}}
+@keyframes arm{0%{transform:translate(-30px,-140px)}9%{transform:none}18%,42%{transform:translate(0,-12px)}50%,100%{transform:translate(-20px,-140px)}}
+@keyframes vic{0%,9%{opacity:1;transform:none}18%,42%{opacity:1;transform:translate(0,-12px)}54%{transform:translate(16px,-22px)}60%{transform:translate(52px,-42px)}67%{transform:translate(110px,-40px)}72%{opacity:1;transform:translate(140px,-20px)}75%,100%{opacity:0;transform:translate(152px,-5px)}}
+@keyframes vsp{0%,42%{transform:none}54%{transform:rotate(25deg)}75%,100%{transform:rotate(540deg) scale(.3)}}
+@keyframes vsq{0%,41%,52%,100%{transform:none}43%,47%{transform:scale(.72,1.14)}}
+@keyframes sh{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes kleg{0%,17%{transform:translateX(-230px)}27%{transform:translate(-30px,4px) rotate(4deg)}34%{transform:translate(-52px,6px) rotate(7deg);animation-timing-function:cubic-bezier(.55,0,1,1)}41%{transform:none}55%{transform:translate(7px,-2px) rotate(-2deg)}66%{transform:none}80%,100%{transform:translateX(-230px)}}
+@keyframes spd{0%,35%{opacity:0;transform:translateX(-30px)}40%,52%{opacity:1;transform:none}60%,100%{opacity:0}}
+@keyframes hit{0%,40.5%{opacity:0;transform:scale(.4)}42%{opacity:1;transform:scale(1)}54%,100%{opacity:0;transform:scale(5)}}
+@keyframes wf{0%,40.5%,45%,100%{opacity:0}41.5%{opacity:.85}}
+@keyframes b1{0%,41%{opacity:0;transform:scale(.2) rotate(-20deg)}47%{opacity:1;transform:scale(1.15)}55%,60%{opacity:1;transform:none}67%,100%{opacity:0;transform:scale(1.15)}}
+@keyframes door{0%,76%{transform:scaleX(.14)}80%{transform:scaleX(1.06)}82%,100%{transform:none}}
+@keyframes room{0%,80%,90%,100%{transform:none}83%{transform:translate(-3px,2px)}86%{transform:translate(3px,-1px)}88%{transform:translate(-2px,1px)}}
+@keyframes b2{0%,79%{opacity:0;transform:scale(.3)}83%,96%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes exc{0%,3%{opacity:0}6%,17%{opacity:1}20%,100%{opacity:0}}
+</style>
+<section id="s-result" hidden><h2 id="rtitle" style="font-size:30px"></h2><p id="rtext"></p><ul id="tally"></ul><ul class="who" id="resWho"></ul></section>
+<section id="s-end" hidden><h2 id="etitle" style="font-size:32px"></h2><p id="etext"></p><h2 style="font-size:20px">পয়েন্টের ক্রম</h2><ul class="who" id="endWho"></ul><div id="dhanda"></div><div id="mood"></div><h2 style="font-size:20px">মিটিংগুলো</h2><ul id="elog"></ul><button id="again" class="main">আবার খেলুন</button></section>
+
+<style>
+#chat{flex:1 0 auto;display:flex;flex-direction:column;border-top:2px solid var(--line);min-height:190px}
+#chat.full{flex:1 1 0;min-height:0;border:0}#chat:not(.full){max-height:260px}
+#news{padding:8px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:2px solid var(--line)}#news b{font-size:18px}#news button.on{background:var(--sun)}
+#msgs{flex:1;min-height:0;overflow-y:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+#msgs li{display:flex;gap:8px;max-width:88%}#msgs svg{width:36px;height:36px;flex:none}#msgs div{background:#e3f1ee;border-radius:4px 12px 12px;padding:4px 12px;overflow-wrap:anywhere}#msgs small{display:block;font-size:13px;font-weight:600}
+#msgs .mine{align-self:flex-end}#msgs .mine div{background:var(--sun);border-radius:12px 4px 12px 12px}#msgs .sys{align-self:center;text-align:center;font-weight:600;font-size:15px;color:var(--red)}
+#say{display:flex;gap:8px;padding:10px 16px max(10px,env(safe-area-inset-bottom))}#say input{flex:1}
+#err{position:fixed;left:16px;right:16px;bottom:80px;margin:auto;max-width:420px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 16px;text-align:center}
+</style>
+<div id="chat" hidden><div id="news"><span id="nface"></span><b id="ntext"></b><button id="ready"></button></div><ul id="msgs" aria-live="polite"></ul><form id="say"><input id="msg" maxlength="200" autocomplete="off" aria-label="মেসেজ"><button class="main">পাঠান</button></form></div>
+</main></div><div id="err" role="alert" hidden></div><div id="conf" aria-hidden="true"></div><div id="reveal" hidden><div id="rv" class="rv"><div id="rvc"></div><p>আপনার গোপন ভূমিকা</p><h2 id="rvn"></h2><p id="rvt"></p><button id="rvok" class="main">বুঝেছি</button></div></div>
+<script>
+{
+const $=i=>document.getElementById(i),bn=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LOCAL=!window.ONLINE,ROLE={honest:'সৎ',corrupt:'দুর্নীতিবাজ'},COL=['#f0517c','#14a3a8','#ffd03b','#f47b2a','#6fb7e9','#c81e3a','#8fdcd2','#b98ad0','#f7a6b9','#a8622d','#4f7fd0','#d9c7a0'];
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+let me=null,S=null,since=0,busy=false,deadline=0,misses=0,errT,cache={},roomKey='';
+
+async function api(b){
+ if(LOCAL){const E=window.Engine;if(b.op==='create')return E.create(b.name,b.g);if(b.op==='act')E.act(b.code,b.token,b.type,b.v);return JSON.parse(JSON.stringify(E.view(b.code,b.token,b.since||0)))}
+ const r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+ const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error),{user:true});return j}
+function err(t){$('err').textContent=t;$('err').hidden=false;clearTimeout(errT);errT=setTimeout(()=>$('err').hidden=true,3500)}
+const fix=e=>e.user?e.message:'সংযোগ পাওয়া যাচ্ছে না, আবার চেষ্টা হচ্ছে';
+async function act(type,v){if(type==='vote')sfx('click');try{take(await api({op:'act',...me,type,v,since}))}catch(e){err(fix(e))}}
+async function enter(b){const name=$('name').value.trim();if(!name){err('আগে নাম লিখুন');$('name').focus();return}if(!G){err('আগে বাছুন: ছেলে না মেয়ে');return}b={...b,g:G};
+ try{me=await api({...b,name});store.set('chor-name',name);if(!LOCAL){store.set('chor-me',JSON.stringify(me));history.replaceState(0,'','?r='+me.code)}
+ if(LOCAL){window.Engine.act(me.code,me.token,'set',{mins:2});for(let i=0;i<7;i++)window.Engine.act(me.code,me.token,'bot')}
+ reset();poll()}catch(e){err(fix(e))}}
+function reset(){since=0;cache={};$('msgs').textContent=''}
+function quit(){me=S=null;store.set('chor-me');reset();show('join');$('chat').hidden=$('role').hidden=$('hud').hidden=true;town(15,15)}
+async function poll(){if(!me||busy)return;busy=true;const who=me;
+ try{const s=await api({op:'view',...me,since});misses=0;if(who===me)take(s)}
+ catch(e){if(e.user){quit();err(e.message)}else if(++misses===4)err(fix(e))}
+ busy=false}
+
+// Town picture: every lit window is one point. As points fall the sun sets and night comes.
+const H=[[6,42,64,'#14a3a8','dome'],[53,42,74,'#ffd03b','gable'],[100,44,60,'#fffdf7','flat'],[149,42,84,'#f47b2a','dome'],[196,42,68,'#8fdcd2','gable'],[243,46,76,'#f7a6b9','flat']];
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+function scene(){const B=118,K='stroke="#13292c"';
+ let o=`<defs><linearGradient id="sk" x2="0" y2="1"><stop id="sk1" offset="0" stop-color="#ff8fb0"/><stop id="sk2" offset="1" stop-color="#ffd9a8"/></linearGradient><radialGradient id="glow"><stop offset=".3" stop-color="#fff3a8" stop-opacity=".8"/><stop offset="1" stop-color="#fff3a8" stop-opacity="0"/></radialGradient></defs><rect width="300" height="130" fill="url(#sk)"/>`;
+ o+=`<g id="stars" fill="#fffbe0" opacity="0">${[[20,14],[48,30],[80,10],[170,16],[205,34],[262,12],[288,30],[140,44],[105,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2"/>`).join('')}</g>`;
+ o+=`<g id="sun" style="transform:translate(125px,30px)"><circle r="30" fill="url(#glow)"/><g class="rays" stroke="#ffd03b" stroke-width="3" stroke-linecap="round">${Array.from({length:10},(_,k)=>{const t=k*Math.PI/5,c=Math.cos(t),n=Math.sin(t);return `<path d="M${(18*c).toFixed(1)} ${(18*n).toFixed(1)}L${(25*c).toFixed(1)} ${(25*n).toFixed(1)}"/>`}).join('')}</g><circle r="13" fill="#ffd03b" stroke="#f39a1e" stroke-width="2.5"/><path d="M-6-2a1.7 1.7 0 0 1 3.4 0M2.6-2a1.7 1.7 0 0 1 3.4 0M-4 4q4 3 8 0" fill="none" stroke="#a5561a" stroke-width="1.6" stroke-linecap="round"/></g>`;
+ o+=[[16,44,-6],[40,58,-31],[26,72,-52]].map(([y,d,l])=>`<g class="cl" style="animation-duration:${d}s;animation-delay:${l}s"><path transform="translate(0 ${y})" d="M0 14a7 7 0 0 1 9-8 11 11 0 0 1 20-1 8 8 0 0 1 11 9z" fill="#fff" opacity=".92"/></g>`).join('');
+ o+=`<g class="cl" style="animation-duration:30s;animation-delay:-11s"><g transform="translate(0 20)" fill="none" ${K} stroke-width="1.6" stroke-linecap="round"><path class="bw" d="M0 0q3-3 6 0q3-3 6 0"/><path class="bw" style="animation-delay:-.2s" d="M14 6q2.5-2.5 5 0q2.5-2.5 5 0"/></g></g>`;
+ o+=`<path d="M0 84Q40 66 85 80T170 74T250 70T300 78V130H0z" fill="#ec8fb0"/><path d="M0 98Q60 84 120 96T230 90T300 94V130H0z" fill="#d9668c"/>`;
+ o+=[[50,92],[97,84],[146,98],[193,88],[293,96]].map(([x,y],k)=>`<g class="tr" style="animation-delay:-${k*.7}s"><path d="M${x-1.5} ${B}V${y+6}h3V${B}z" fill="#7a4a2a"/><circle cx="${x-6}" cy="${y+5}" r="7" fill="#2f9e6e" ${K} stroke-width="2"/><circle cx="${x+6}" cy="${y+5}" r="7" fill="#2f9e6e" ${K} stroke-width="2"/><circle cx="${x}" cy="${y}" r="9" fill="#2f9e6e" ${K} stroke-width="2"/><circle cx="${x-3}" cy="${y-3}" r="3" fill="#5cc48f"/></g>`).join('');
+ H.forEach(([x,w,h,c,t],i)=>{const y=B-h,m=x+w/2;
+  if(i===1)o+=`<path d="M${x+30} ${y-16}h6v10h-6z" fill="#8a4b3a" ${K} stroke-width="1.8"/>`+[0,1.3,2.6].map(d=>`<circle class="sm" style="animation-delay:-${d}s" cx="${x+33}" cy="${y-19}" r="3.5" fill="#fff"/>`).join('');
+  o+=t==='dome'?`<path d="M${m} ${y-18}v-7" ${K} stroke-width="2"/><circle cx="${m}" cy="${y-27}" r="2.4" fill="#ffd03b" ${K} stroke-width="1.5"/><path d="M${x+5} ${y}a${w/2-5} ${w/2-5} 0 0 1 ${w-10} 0z" fill="#07545c" ${K} stroke-width="2"/>`
+   :t==='gable'?`<path d="M${x-4} ${y+1}l${w/2+4}-20 ${w/2+4} 20z" fill="#c81e3a" ${K} stroke-width="2" stroke-linejoin="round"/>`
+   :`<path d="M${x-3} ${y-5}h${w+6}v6h${-w-6}z" fill="#07545c" ${K} stroke-width="2"/>`;
+  o+=`<path d="M${x} ${y}h${w}v${h}h${-w}z" fill="${c}" ${K} stroke-width="2"/><path d="M${x+w-8} ${y+1}h7v${h-1}h-7z" fill="${mix(c,'#13292c',.3)}" opacity=".45"/><path d="M${m-6} ${B}v-10a6 6 0 0 1 12 0v10z" fill="#8a4b3a" ${K} stroke-width="1.8"/><circle cx="${m+3}" cy="${B-6}" r="1" fill="#ffd03b"/>`});
+ o+=`<path d="M0 ${B}h300v12H0z" fill="#3d4a4f"/><path d="M0 ${B}h300" ${K} stroke-width="2"/><path d="M0 125h300" stroke="#ffd03b" stroke-width="1.4" stroke-dasharray="8 7"/>`;
+ const wh=(x,y,r)=>`<g class="wh"><circle cx="${x}" cy="${y}" r="${r}" fill="none" ${K} stroke-width="1.8"/><path d="M${x-r} ${y}h${2*r}M${x} ${y-r}v${2*r}" ${K}/></g>`;
+ o+=`<g class="rk"><g class="rb"><path d="M-2 109q1-13 16-12v12z" fill="#ffd03b" ${K} stroke-width="1.8"/><path d="M2 102q4-3 10-3" stroke="#f0517c" stroke-width="2" fill="none"/><path d="M-1 109h16v7H-1z" fill="#c81e3a" ${K} stroke-width="1.8"/><path d="M7 116L28 122M20 113l8 9M24 107l2 6" ${K} stroke-width="1.8" fill="none"/><path d="M15 106q0-10 6-10t6 10l-1 4h-10z" fill="#14a3a8" ${K} stroke-width="1.6"/><circle cx="23.5" cy="101" r="1.3" fill="#13292c"/><path d="M25 106h5" ${K} stroke-width="1.8" stroke-linecap="round"/></g>${wh(7,122,6.5)}${wh(29,125,4)}</g>`;
+ o+=`<rect id="night" width="300" height="130" fill="#1b1240" opacity="0"/>`;
+ const sl=[];H.forEach(([x,w,h],i)=>{for(let k=0;k<6;k++)sl[k*6+i]=[x+w/2-11+(k%2)*13,B-h+6+Math.floor(k/2)*13]});
+ return o+sl.map(([x,y])=>`<rect class="win" x="${x}" y="${y}" width="9" height="10" rx="1.5" ${K} stroke-width="1.5"/>`).join('')}
+function town(n,start){const key=n+'/'+start;if(cache.town===key)return;const svg=$('town');if(!svg.firstChild)svg.innerHTML=scene();
+ const prev=cache.lit;cache.town=key;cache.lit=n;const tot=Math.min(36,Math.max(n,start)),r=Math.max(0,Math.min(1,n/(start||1)));
+ $('sk1').style.stopColor=mix('#2a1f5c','#ff8fb0',r);$('sk2').style.stopColor=mix('#a8507a','#ffd9a8',r);
+ $('sun').style.transform=`translate(125px,${(30+(1-r)*85).toFixed(1)}px)`;$('night').style.opacity=((1-r)*.55).toFixed(2);$('stars').style.opacity=Math.min(1,(1-r)*1.8).toFixed(2);
+ svg.querySelectorAll('.win').forEach((w,i)=>{w.style.display=i<tot?'':'none';const on=i<n;if(!on&&prev>i){w.classList.remove('fl');void w.getBoundingClientRect();w.classList.add('fl')}w.classList.toggle('on',on)})}
+// Characters: original bean-shaped townsfolk, each with its own colour, hat and face. Corrupt ones get a bandit mask when revealed.
+const L='stroke="#13292c"',MOUTH=[`<path d="M19.5 32q4.5 4 9 0" fill="none" ${L} stroke-width="2.2" stroke-linecap="round"/>`,`<path d="M19 31q5 7 10 0z" fill="#8a1f33" ${L} stroke-width="1.8" stroke-linejoin="round"/>`,`<path d="M20 32.5q4.5 2.5 8.5-1.5" fill="none" ${L} stroke-width="2.2" stroke-linecap="round"/>`,`<ellipse cx="24" cy="33" rx="2" ry="2.4" fill="#8a1f33" ${L} stroke-width="1.6"/>`];
+const ACC=[a=>`<path d="M14 16q10-12 20 0z" fill="${a}" ${L} stroke-width="2" stroke-linejoin="round"/><path d="M31 15q8-1 10 3l-10 .5z" fill="${a}" ${L} stroke-width="2" stroke-linejoin="round"/>`,
+ a=>`<path d="M13 18q1-11 11-11t11 11z" fill="${a}" ${L} stroke-width="2"/><path d="M13.5 16.5h21" stroke="#fffdf7" stroke-width="2.5"/><circle cx="24" cy="6" r="3.2" fill="#fffdf7" ${L} stroke-width="2"/>`,
+ a=>`<path d="M23 12q-4-7 2-9-1 4 3 5-4 0-5 4z" fill="#13292c"/>`,
+ a=>`<path d="M31 13l-6-5v10zM31 13l6-5v10z" fill="${a}" ${L} stroke-width="1.8" stroke-linejoin="round"/><circle cx="31" cy="13" r="2.2" fill="${a}" ${L} stroke-width="1.8"/>`,
+ a=>`<path d="M24 12V7" ${L} stroke-width="2"/><path d="M24 7q-7-4-9 1 6 2 9-1zM24 6q5-6 10-2-5 4-10 2z" fill="#4caf50" ${L} stroke-width="1.6"/>`,
+ a=>`<g fill="none" ${L} stroke-width="2"><circle cx="18.5" cy="25" r="5.6"/><circle cx="29.5" cy="25" r="5.6"/><path d="M9.5 23l3.5 1M38.5 23l-3.5 1"/></g>`,
+ a=>`<path d="M15 15.5q9-8 18 0v2H15z" fill="#fffdf7" ${L} stroke-width="2"/><path d="M17 14.5h14" stroke="${a}" stroke-width="2" stroke-dasharray="2 2"/>`,
+ a=>`<path d="M10 24q0-15 14-15t14 15" fill="none" ${L} stroke-width="2.6"/><rect x="6" y="21" width="6" height="10" rx="3" fill="${a}" ${L} stroke-width="2"/><rect x="36" y="21" width="6" height="10" rx="3" fill="${a}" ${L} stroke-width="2"/>`,
+ a=>`<g ${L} stroke-width="1.4">${[0,72,144,216,288].map(r=>`<ellipse cx="33" cy="9" rx="2.6" ry="4" fill="${a}" transform="rotate(${r} 33 13)"/>`).join('')}<circle cx="33" cy="13" r="2.2" fill="#ffd03b"/></g>`,
+ a=>`<path d="M17 15l7-13 7 13z" fill="${a}" ${L} stroke-width="2" stroke-linejoin="round"/><path d="M19.5 10h9M21.5 6.5h5" stroke="#fffdf7" stroke-width="1.6"/><circle cx="24" cy="2.5" r="2" fill="#ffd03b" ${L} stroke-width="1.4"/>`,
+ a=>`<path d="M10 19q14-8 28 0v4q-14-6-28 0z" fill="${a}" ${L} stroke-width="2" stroke-linejoin="round"/><path d="M38 20l5-2-1 5z" fill="${a}" ${L} stroke-width="1.6"/>`,
+ a=>`<path d="M17 32.5q7-3.5 14 0-3 3-7 1-4 2-7-1z" fill="#13292c"/>`];
+const MASK='<path d="M10.5 21q13.5-6 27 0l-1 7.5q-6.5 2-12.5-1-6 3-12.5 1z" fill="#13292c"/><circle cx="18.5" cy="24.5" r="2.3" fill="#fff"/><circle cx="29.5" cy="24.5" r="2.3" fill="#fff"/><circle cx="19" cy="25" r="1.1" fill="#13292c"/><circle cx="30" cy="25" r="1.1" fill="#13292c"/>';
+const genderOf=id=>{const p=S&&S.players&&S.players.find(q=>q.id===id);return p&&p.g==='f'?'f':'m'};
+const BOY=[0,1,5,6,7,9,11,4,2],GIRL=[3,8,10,5,9,7],HAIR=['#3b2418','#1d1a1a','#6b3a1e'];
+function face(id,mask,g){g=g||genderOf(id);const i=(parseInt(id.slice(1))||1)-1,c=COL[i%12],d=mix(c,'#13292c',.3),a=COL[(i+5)%12],dl=(i*.83%3).toFixed(2),o=[-.8,0,.8][i%3],f=g==='f',hc=HAIR[i%3],acc=f?GIRL[i%GIRL.length]:BOY[(i*5)%BOY.length];
+ // girls: long hair behind, fringe and lashes; boys: short hair
+ const back=f?`<path d="M8 34C5 16 13 7 24 7s19 9 16 27c1 5 1 8-1 10h-5V24H14v20H9c-2-2-2-5-1-10z" fill="${hc}" ${L} stroke-width="2" stroke-linejoin="round"/>`:'',
+  top=f?`<path d="M11.5 21q1-11 12.5-11t12.5 11q-3-5-8-6-1 3-5 4 1-2 0-4-7 1-12 6z" fill="${hc}"/><path d="M14 21.6l-2.2-1.8M15.4 20.7l-1.2-2.2M34 21.6l2.2-1.8M32.6 20.7l1.2-2.2" ${L} stroke-width="1.4" stroke-linecap="round"/>`
+   :(acc===1||acc===6||acc===9?'':`<path d="M14 17q2-8 10-8 8 0 10 7-2-2-4-1-1-3-4-3-2 2-5 1-2 2-5 1-1 2-2 3z" fill="${hc}"/>`);
+ return `<svg viewBox="0 0 48 48" aria-hidden="true" class="ch"><ellipse cx="24" cy="45.5" rx="12" ry="2.4" fill="#13292c" opacity=".2"/><g class="bd" style="animation-delay:-${dl}s">${back}<path d="M15 45h6v-5h-6zM27 45h6v-5h-6z" fill="${d}" ${L} stroke-width="2" stroke-linejoin="round"/><path d="M9 40C7 26 11 11 24 11s17 15 15 29q-15 4-30 0z" fill="${c}" ${L} stroke-width="2.4" stroke-linejoin="round"/><path d="M32 15c6 6 7 15 6 24l-6 1.3c2-8 2-17 0-25.3z" fill="${d}" opacity=".45"/><ellipse cx="17" cy="18" rx="4" ry="2.2" fill="#fff" opacity=".55" transform="rotate(-30 17 18)"/><path d="M9.5 30q-4 2-3 7M38.5 30q4 2 3 7" ${L} stroke-width="2.4" fill="none" stroke-linecap="round"/><g class="ey" style="animation-delay:${dl}s"><ellipse cx="18.5" cy="25" rx="3.6" ry="4.2" fill="#fff" ${L} stroke-width="1.6"/><ellipse cx="29.5" cy="25" rx="3.6" ry="4.2" fill="#fff" ${L} stroke-width="1.6"/><circle cx="${18.5+o}" cy="26" r="2.1" fill="#13292c"/><circle cx="${29.5+o}" cy="26" r="2.1" fill="#13292c"/><circle cx="${19.3+o}" cy="25" r=".8" fill="#fff"/><circle cx="${30.3+o}" cy="25" r=".8" fill="#fff"/></g><circle cx="13.5" cy="31" r="2.4" fill="#ff6f91" opacity="${f?.75:.5}"/><circle cx="34.5" cy="31" r="2.4" fill="#ff6f91" opacity="${f?.75:.5}"/>${MOUTH[f?[0,1,3][i%3]:i%4]}${top}${ACC[acc](a)}${mask?MASK:''}</g></svg>`}
+let rvDone=false,lastTown=null;
+function fx(s,m,ph){
+ const pill=$('pts').parentNode;if(lastTown!=null&&s.town!==lastTown&&ph!=='lobby'){pill.className='';void pill.offsetWidth;pill.className=s.town<lastTown?'down':'up'}lastTown=s.town;
+ if(ph==='lobby'){rvDone=false;cache.conf=0}
+ if(ph!=='lobby'&&ph!=='end'&&m.role&&!rvDone){rvDone=true;if(s.round===0&&ph==='roam'){const mates=s.players.filter(p=>p.role==='corrupt'&&p.id!==m.id).map(p=>p.name);
+  $('rvc').innerHTML=face(m.id,m.role==='corrupt');$('rv').className='rv '+m.role;$('rvn').textContent=ROLE[m.role];
+  $('rvt').textContent=m.role==='corrupt'?'আশেপাশে কেউ না থাকলে দোকানে চুরি করুন। ম্যানহোল দিয়ে শহরের এক মাথা থেকে আরেক মাথায় চলে যেতে পারবেন!'+(mates.length?' আপনার সঙ্গী: '+mates.join(', '):''):'শহরে ঘুরে কাজ করুন, শহরের পয়েন্ট বাড়ান। কাউকে চুরি করতে দেখলে রিপোর্ট করুন!';
+  $('reveal').hidden=false;$('rvok').focus()}}
+ if(ph!=='roam')$('reveal').hidden=true;
+ if(ph==='end'&&!cache.conf){cache.conf=1;if(s.winner===m.role){const c=$('conf');c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${COL[i%12]};animation-duration:${(2.4+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.8).toFixed(2)}s"></i>`).join('');setTimeout(()=>c.textContent='',6500)}}}
+// The kick: boot swings back, strikes, the voted-out player tumbles away. Without motion it rests on the last frame.
+// The kick: an unseen bouncer's hand grabs the voted-out player by the head, lifts them, a boot kicks them out the door, the door slams.
+// Without motion it rests on the last frame: the door shut.
+// The kick: an unseen bouncer (only an arm and two legs show) grabs the voted-out player, lifts them and kicks them out the door.
+const kick=p=>{const K='stroke="#13292c"',O=(d,w,c)=>`<path d="${d}" stroke="#13292c" stroke-width="${w+6}" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+ const shoe=(x,y,f)=>`<g transform="translate(${x} ${y})${f?' scale(-1 1)':''}"><path d="M0 0Q6-9 19-7L34 3Q53 5 55 18V22H-3Z" fill="#c81e3a" ${K} stroke-width="2.6" stroke-linejoin="round"/><path d="M-5 20H58Q60 30 52 31H0Q-6 30-5 20Z" fill="#fffdf7" ${K} stroke-width="2.6" stroke-linejoin="round"/><path d="M6 12q16 6 34 1" fill="none" stroke="#fffdf7" stroke-width="3.5"/><path d="M14 0l6 4M20-3l6 4M26 1l5 3" stroke="#fffdf7" stroke-width="2.4" stroke-linecap="round"/><path d="M36 5q12 3 17 12" fill="none" stroke="#fffdf7" stroke-width="3" opacity=".7"/></g>`;
+ return `<svg viewBox="0 0 360 150" role="img" aria-label="${esc(p.name)} কে লাথি মেরে দরজা দিয়ে বের করা হলো"><defs><clipPath id="kc"><rect width="360" height="150"/></clipPath></defs><g clip-path="url(#kc)"><g id="cam" class="k"><g id="room" class="k">
+<path d="M-40-40h440v230H-40z" fill="#f6dcb4"/><path d="${Array.from({length:11},(_,i)=>`M${-22+i*32}-40v158`).join('')}" stroke="#efcc98" stroke-width="10"/>
+<path d="M30 22h52v40H30z" fill="#8fd8ff" ${K} stroke-width="4"/><path d="M34 54q20-14 44 0v4H34z" fill="#5fc08a"/><path d="M48 50v-10l8-7 8 7v10z" fill="#fffdf7" ${K} stroke-width="1.5"/><path d="M46 41l10-9 10 9" fill="#c81e3a" ${K} stroke-width="1.5"/>
+<path d="M-40 118h440v72H-40z" fill="#b87a4b"/><path d="M-40 118h440M-40 132h440M60 118v14M170 118v14M120 132v18M230 132v18M300 118v14" ${K} stroke-width="2" opacity=".5"/><path d="M-40 114h440v5H-40z" fill="#8a4b3a"/>
+<path d="M224 118l-4-18h26l-4 18z" fill="#f47b2a" ${K} stroke-width="2"/><path d="M233 100q-14-14-6-26 8 8 6 26zM233 100q2-22 12-26 4 14-12 26zM233 100q-16-4-20-14 14-2 20 14z" fill="#2f9e6e" ${K} stroke-width="1.6"/>
+<path d="M282 36h50v84h-50z" fill="#8fd8ff"/><circle cx="318" cy="52" r="7" fill="#ffd03b"/><path d="M282 96q25-12 50 0v24h-50z" fill="#5fc08a"/><path d="M292 96v-14" stroke="#7a4a2a" stroke-width="3"/><circle cx="292" cy="78" r="7" fill="#2f9e6e" ${K} stroke-width="1.5"/>
+<path d="M266 121h80l5 7h-90z" fill="#c81e3a" ${K} stroke-width="1.5"/>
+<g id="door" class="k"><path d="M282 36h50v84h-50z" fill="#a8622d" ${K} stroke-width="2"/><path d="M288 44h38v30h-38zM288 82h38v30h-38z" fill="#c07a3e" ${K} stroke-width="1.5"/><circle cx="289" cy="79" r="2.6" fill="#ffd03b" ${K} stroke-width="1.2"/></g>
+<path d="M279 33h56v87h-56z" fill="none" stroke="#7a4a2a" stroke-width="6"/>
+<g id="vic" class="k"><g id="vsp" class="k"><g id="vsh"><g id="vsq" class="k">${face(p.id).replace('<svg ','<svg x="120" y="50" width="70" height="70" ')}</g></g></g><text id="exc" class="k" x="196" y="66" font-size="30" font-weight="800" fill="#c81e3a" ${K} stroke-width="1" font-family="Baloo Da 2,sans-serif">!</text></g>
+<g id="arm" class="k"><g transform="translate(-1 -17)"><path d="M141-70h26l3 142h-26z" fill="#c81e3a" ${K} stroke-width="2.5"/><path d="M142 0h26M142 20h26M143 40h26" stroke="#fffdf7" stroke-width="3"/><path d="M140 63h31v9h-31z" fill="#fffdf7" ${K} stroke-width="2"/><path d="M138 77q0-6 6-6h22q8 0 8 8v4q0 7-7 7h-4q-2 6-9 6t-9-5q-7 0-7-6z" fill="#f2c29b" ${K} stroke-width="2.2"/><path d="M149 80v8M156 80v9M163 80v8" stroke="#c98d68" stroke-width="2" stroke-linecap="round"/></g></g>
+<g id="kleg" class="k"><g transform="translate(-16 6)">
+ <g id="spd" class="k" fill="none" stroke="#fffdf7" stroke-width="4" stroke-linecap="round"><path d="M-30 6Q50-4 112 36"/><path d="M-20 20Q56 14 104 44"/><path d="M-30 142Q50 140 104 118"/><path d="M-20 128Q60 126 98 112"/></g>
+ <path d="M-90 34C-40 22 20 30 62 52C80 61 92 70 100 78L90 110C76 104 56 99 36 98C2 96-40 102-90 108Z" fill="#f4a63a" stroke="#13292c" stroke-width="3.2" stroke-linejoin="round"/>
+ <path d="M-90 92C-40 86 10 86 40 94C60 98 76 102 90 108" fill="none" stroke="#c9771a" stroke-width="9" opacity=".55"/>
+ <g fill="none" stroke="#13292c" stroke-width="2.4" stroke-linecap="round"><path d="M-40 32q12 14 2 34"/><path d="M-8 32q14 16 4 38"/><path d="M24 40q12 14 4 34"/><path d="M52 52q10 12 2 28"/><path d="M-60 70q14-4 22 6"/><path d="M8 80q14-6 26 4"/><path d="M60 84q10-4 18 4"/></g>
+ <g fill="none" stroke="#a65e10" stroke-width="1.6" stroke-linecap="round"><path d="M-34 44l8 10M-30 40l8 10M-2 44l8 12M2 40l8 12M30 52l8 10M34 48l6 10M56 62l6 8"/></g>
+ <path d="M84 74L102 80L92 112L76 106Z" fill="#d98a25" stroke="#13292c" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M90 108L98 78Q104 68 116 64L128 56Q140 49 147 59Q151 67 145 81L133 105Q121 117 104 117Z" fill="#8a5a3c" stroke="#13292c" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M147 59Q154 69 148 83L137 109Q125 122 103 121L101 115Q119 114 130 103L141 81Q146 69 142 61Z" fill="#3b2a20" stroke="#13292c" stroke-width="2.4" stroke-linejoin="round"/>
+ <path d="M127 57q9 9 6 24" fill="none" stroke="#5e3b24" stroke-width="2.5"/><path d="M112 66q-8 18-2 38" fill="none" stroke="#5e3b24" stroke-width="2" opacity=".7"/>
+ <g stroke="#fffdf7" stroke-width="2.2" stroke-linecap="round"><path d="M100 80l14-8M102 87l15-9M104 94l14-8M99 80l15 6M101 87l15 6"/></g>
+ <g fill="#ffd03b" stroke="#13292c" stroke-width="1.2"><circle cx="100" cy="80" r="1.8"/><circle cx="102" cy="87" r="1.8"/><circle cx="104" cy="94" r="1.8"/><circle cx="114" cy="72" r="1.8"/><circle cx="117" cy="78" r="1.8"/><circle cx="118" cy="86" r="1.8"/></g>
+ <path d="M108 69q-4-8 2-12" fill="none" stroke="#fffdf7" stroke-width="2" stroke-linecap="round"/>
+</g></g>
+<g id="hit" class="k"><circle cx="136" cy="90" r="12" fill="none" stroke="#ffd03b" stroke-width="5"/><circle cx="136" cy="90" r="12" fill="none" stroke="#fffdf7" stroke-width="2"/></g>
+<g id="b1" class="k"><path d="M173.3 84.8L152.9 84.4L169.3 103.9L149.0 91.5L151.4 111.8L140.8 91.5L131.9 118.0L133.2 91.7L118.6 102.2L123.5 88.9L114.2 86.6L122.0 79.1L106.7 71.2L127.1 71.6L110.7 52.1L131.0 64.5L128.6 44.2L139.2 64.5L148.1 38.0L146.8 64.3L161.4 53.8L156.5 67.1L165.8 69.4L158.0 76.9Z" fill="#fffdf7" stroke="#13292c" stroke-width="3" stroke-linejoin="round"/><path d="M161.6 82.4L148.6 82.3L159.0 94.8L146.0 87.0L147.3 99.9L140.6 87.0L134.8 103.9L135.5 87.1L126.2 93.7L129.0 85.3L123.3 83.6L128.0 78.7L118.4 73.6L131.4 73.7L121.0 61.2L134.0 69.0L132.7 56.1L139.4 69.0L145.2 52.1L144.5 68.9L153.8 62.3L151.0 70.7L156.7 72.4L152.0 77.3Z" fill="#ffe36b"/><g stroke="#fffdf7" stroke-width="3.5" stroke-linecap="round"><path d="M181 93L190 96"/><path d="M168 112L174 119"/><path d="M148 121L149 130"/><path d="M125 119L122 128"/><path d="M106 106L99 112"/><path d="M97 86L88 87"/><path d="M99 63L90 60"/><path d="M112 44L106 37"/><path d="M132 35L131 26"/><path d="M155 37L158 28"/><path d="M174 50L181 44"/><path d="M183 70L192 69"/></g>
+ <text x="196" y="44" transform="rotate(-12 196 44)" text-anchor="middle" font-size="28" font-weight="800" fill="#fffdf7" stroke="#13292c" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-family="Baloo Da 2,Hind Siliguri,sans-serif">ধাম!</text></g>
+<g id="b2" class="k"><path d="M232 18h70l-8 8 8 8-8 8 8 8h-70l8-8-8-8 8-8z" fill="#fffdf7" ${K} stroke-width="2.5" stroke-linejoin="round"/><text x="267" y="41" text-anchor="middle" font-size="19" font-weight="800" fill="#13292c" font-family="Baloo Da 2,Hind Siliguri,sans-serif">ধড়াম!</text></g>
+</g></g><rect id="wflash" class="k" width="360" height="150" fill="#fff"/></g></svg>`};
+// What the votes, chat and walking say about who suspects or trusts whom
+function mood(s){const st=s.stat;if(!st)return'';const P=Object.fromEntries(s.players.map(p=>[p.id,p])),nm=id=>esc((P[id]||{name:'?'}).name);let o='';
+ const voters=s.players.filter(p=>st.votes[p.id]);
+ o+=`<section><h3>কে কাকে বের করতে চেয়েছে</h3><p class="k">প্রতিটা ভোট মানে বের করে দেওয়ার পক্ষে ভোট, অর্থাৎ সন্দেহ।</p>${voters.length?voters.map(p=>`<div class="row">${face(p.id)}<div><b>${nm(p.id)}</b><div class="chips">${Object.entries(st.votes[p.id]).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span>${nm(t)} ×${bn(n)}</span>`).join('')}</div></div></div>`).join(''):'<p>কেউ কাউকে ভোট দেয়নি।</p>'}</section>`;
+ const got={};Object.values(st.votes).forEach(m=>Object.entries(m).forEach(([t,n])=>got[t]=(got[t]||0)+n));const gl=Object.entries(got).sort((a,b)=>b[1]-a[1]).slice(0,6),gm=gl.length?gl[0][1]:1;
+ if(gl.length)o+=`<section><h3>সবচেয়ে বেশি সন্দেহের শিকার</h3>${gl.map(([t,n])=>`<div class="bar"><b>${nm(t)}</b><i style="width:${n/gm*100}%"></i>${bn(n)} ভোট</div>`).join('')}</section>`;
+ const pair={};st.meets.forEach(m=>{const e=Object.entries(m);for(let i=0;i<e.length;i++)for(let j=i+1;j<e.length;j++)if(e[i][1]===e[j][1]){const k=[e[i][0],e[j][0]].sort().join('|');pair[k]=(pair[k]||0)+1}});
+ const pl=Object.entries(pair).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ if(pl.length)o+=`<section><h3>একই মতের জুটি</h3><p class="k">যারা একই মিটিংয়ে একই মানুষকে ভোট দিয়েছে।</p>${pl.map(([k,n])=>{const [a,b]=k.split('|');return `<div class="bar g"><b>${nm(a)} ও ${nm(b)}</b><i style="width:${n/pl[0][1]*100}%"></i>${bn(n)} বার</div>`}).join('')}</section>`;
+ const nl=Object.entries(st.near).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ if(nl.length)o+=`<section><h3>সবচেয়ে বেশি একসাথে ঘুরেছে</h3><p class="k">শহরে কে কার কাছাকাছি সবচেয়ে বেশি সময় ছিল: বন্ধুত্ব, পাহারা, নাকি পিছু নেওয়া?</p>${nl.map(([k,ms])=>{const [a,b]=k.split('|');return `<div class="bar g"><b>${nm(a)} ও ${nm(b)}</b><i style="width:${ms/nl[0][1]*100}%"></i>${bn(Math.round(ms/1000))} সেকেন্ড</div>`}).join('')}</section>`;
+ const ml=[];Object.entries(st.names).forEach(([a,m])=>Object.entries(m).forEach(([b,n])=>ml.push([a,b,n])));ml.sort((x,y)=>y[2]-x[2]);
+ if(ml.length)o+=`<section><h3>চ্যাটে কে কার নাম বেশি নিয়েছে</h3>${ml.slice(0,5).map(([a,b,n])=>`<div class="bar"><b>${nm(a)} → ${nm(b)}</b><i style="width:${n/ml[0][2]*100}%"></i>${bn(n)} বার</div>`).join('')}</section>`;
+ return o}
+const left=x=>x.left==null?'':x.left?' আরও '+bn(x.left)+' জন দুর্নীতিবাজ শহরে আছে।':' আর কোনো দুর্নীতিবাজ বাকি নেই!';
+function cine(o,res){const old=$('cine');if(old)old.remove();const c=document.createElement('div');c.id='cine';
+ const bad=res.role==='corrupt';c.innerHTML=`<div id="shot">${kick(o)}</div><div id="verdict" class="${bad?'corrupt':'honest'}">${face(o.id,bad)}<b></b><em></em><span></span></div><button id="cskip">এড়িয়ে যান</button>`;
+ c.querySelector('b').textContent=o.name+(bad?' ছিল দুর্নীতিবাজ!':' ছিল সৎ!');c.querySelector('em').textContent=bad?'দারুণ ধরেছেন!':'হায়! আপনারা মানুষ চিনতে ভুল করেন!';c.querySelector('span').textContent=(bad?'':'শহর ৩ পয়েন্ট হারাল।')+left(res);
+ const ts=[sfx('whoosh',600+5400*.33),sfx('thud',600+5400*.41),sfx('slam',600+5400*.8),sfx('reveal',7500),sfx(bad?'caught':'sad',8700)];c.querySelector('#cskip').onclick=()=>{ts.forEach(clearTimeout);c.remove()};document.body.append(c);setTimeout(()=>c.remove(),12000)}
+const put=(id,h)=>{if(cache[id]!==h){cache[id]=h;$(id).innerHTML=h}};
+const person=(p,note,cls='',extra='')=>`<li class="${cls}">${face(p.id,p.role==='corrupt'&&(!p.alive||S&&S.phase==='end'))}<span>${esc(p.name)}${note?`<small>${esc(note)}</small>`:''}</span>${extra}</li>`;
+const show=n=>['join','lobby','play','vote','result','end'].forEach(k=>$('s-'+k).hidden=k!==n);
+
+function take(s){
+ const newKey=s.code+(s.phase==='lobby'?'L':'G');if(roomKey!==newKey){roomKey=newKey;if(since){since=0;$('msgs').textContent='';roomKey=newKey;S=null;deadline=0;poll0();return}}
+ const prevPh=S&&S.phase;sounds(S,s);S=s;s._t=performance.now();s._w=Date.now();deadline=s.phase==='lobby'||s.phase==='end'||s.phase==='roam'?0:Date.now()+s.left;
+ const P=Object.fromEntries(s.players.map(p=>[p.id,p])),m=s.me,host=s.host===m.id,ph=s.phase,play=ph!=='lobby';
+ show(ph==='chat'?'':ph==='roam'?'play':ph);$('app').classList.toggle('roam',ph==='roam');town(s.town,s.start);
+ if(ph==='roam'){$('ppts').textContent=bn(s.town);$('pgoal').textContent=bn(s.goal);$('pfill').style.width=Math.max(0,Math.min(100,s.town/s.goal*100))+'%'}
+ if(prevPh==='roam'&&ph==='chat'&&s.meet)flash(s);if(ph!=='roam')clearEnts();if(ph!=='result'&&$('cine'))$('cine').remove();$('hud').hidden=false;$('pts').textContent=bn(s.town);
+ $('role').hidden=!play||ph==='end';$('role').className=m.role||'';
+ $('rname').textContent=m.alive?'আপনি '+ROLE[m.role]:'আপনি এখন ভূত';
+ const mates=s.players.filter(p=>p.role==='corrupt'&&p.id!==m.id);
+ $('rinfo').textContent=(m.role==='corrupt'&&mates.length?'সঙ্গী: '+mates.map(p=>p.name).join(', ')+' · ':'')+'পয়েন্ট '+bn(m.pts||0);
+ if(ph==='lobby'){const n=s.players.length;$('showcode').textContent=s.code;$('invite').hidden=LOCAL;
+  $('count').textContent=`${bn(n)} জন, দুর্নীতিবাজ থাকবে ${bn(s.corrupt)} জন`;const played=s.players.some(p=>p.tc),fresh=s.players.filter(p=>!p.tc);$('turns').textContent=!played?'পালা করে খেলুন: যে কম বার চোর হয়েছে, পরের খেলায় তার চোর হওয়ার পালা। কয়েক খেলায় সবাই অন্তত একবার চোর হবে।':fresh.length?'এখনো চোর হয়নি: '+fresh.map(p=>p.name).join(', '):'সবাই অন্তত একবার চোর হয়েছে! নতুন পালা শুরু।';
+  put('lobbyWho',s.players.map(p=>person(p,p.id===s.host?'রুমের মালিক':p.bot?'বট':p.online?'':'সংযোগ নেই','',host&&p.id!==m.id?`<button class="x" data-kick="${p.id}" aria-label="সরান">×</button>`:'')).join(''));
+  $('hostbox').style.display=host?'grid':'none';$('waithost').hidden=host;$('st').textContent=bn(s.town);$('mn').textContent=bn(s.mins);$('addbot').disabled=n>=s.max;$('start').disabled=n<s.min;$('start').textContent=n<s.min?`আরও ${bn(s.min-n)} জন লাগবে`:'খেলা শুরু'}
+ if(ph==='vote'){$('vtitle').textContent=!m.alive?'ভোট চলছে':m.vote?'ভোট দিয়েছেন, চাইলে বদলান':'কে দুর্নীতিবাজ হতে পারে?';
+  put('voteWho',s.players.filter(p=>p.alive&&p.id!==m.id).map(p=>`<button data-vote="${p.id}" ${m.alive?'':'disabled'} class="${m.vote===p.id?'on':''}">${face(p.id)}<span>${esc(p.name)}${p.done?'<small>ভোট দিয়েছে</small>':''}</span></button>`).join(''));
+  $('skip').disabled=!m.alive;$('skip').className=m.vote==='skip'?'main':''}
+ if(ph==='result'&&s.result){const o=P[s.result.out];$('rtitle').textContent=o?o.name+' বের হয়েছে!':'কেউ বের হয়নি';
+  if(o&&cache.cine!==s.round+o.id){cache.cine=s.round+o.id;cine(o,s.result)}
+  $('rtext').textContent=!o?s.result.why==='tie'?'সবচেয়ে বেশি ভোট একাধিক জনের সমান হয়েছে।':'"কাউকে না" সবচেয়ে বেশি ভোট পেয়েছে।':(s.result.role==='honest'?'হায়! আপনারা মানুষ চিনতে ভুল করেন!! সে ছিল সৎ। শহর ৩ পয়েন্ট হারাল।':'দারুণ ধরেছেন! সে ছিল দুর্নীতিবাজ।')+left(s.result);
+  const T={};s.result.votes.forEach(v=>v.for&&(T[v.for]=(T[v.for]||0)+1));put('tally',Object.entries(T).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li><b>${k==='skip'?'কাউকে না':esc(P[k].name)}</b><i style="width:${n/s.result.votes.length*100}%"></i>${bn(n)} ভোট</li>`).join(''));
+  put('resWho',s.result.votes.map(v=>person(P[v.by],!v.for?'ভোট দেয়নি':v.for==='skip'?'কাউকে না':'ভোট: '+P[v.for].name)).join(''))}
+ if(ph==='end'){const win=s.winner===m.role,good=s.players.filter(p=>p.role==='honest'),max=Math.max(0,...good.map(p=>p.work)),best=max>0?good.filter(p=>p.work===max):[];
+  $('etitle').textContent=(s.winner==='honest'?'শহর বেঁচে গেছে!':'শহর ধ্বংস!')+(win?' আপনি জিতেছেন':' আপনি হেরেছেন');
+  const tw=s.players.filter(p=>p.role===s.winner),tm=Math.max(0,...tw.map(p=>p.pts)),top=tm?tw.filter(p=>p.pts===tm):[];$('etext').textContent=(s.why?s.why+'। ':'')+(top.length?'সেরা খেলোয়াড়: '+top.map(p=>p.name).join(', ')+` (${bn(tm)} পয়েন্ট)`:'');
+  const rk=[...s.players].sort((a,b)=>b.pts-a.pts||b.work-a.work),pos=p=>1+rk.filter(q=>q.pts>p.pts).length,dh=p=>p.role==='honest'&&p.steals>0;
+  put('endWho',rk.map(p=>person({...p,name:`${bn(pos(p))}. ${p.name}${dh(p)?' (ধান্দাবাজ)':''}`},`${ROLE[p.role]} · ${bn(p.pts)} পয়েন্ট (${[['কাজ',p.work],['চুরি',p.steals],['টিকে থাকা',p.bon&&p.bon.surv/2],['ফাঁসানো',p.bon&&p.bon.frame/3],['নাশকতা',p.bon&&p.bon.sabo],['বাতি ঠিক',p.bon&&p.bon.fix]].filter(([k,n],i)=>i<2||n).map(([k,n])=>k+' '+bn(n||0)).join(', ')})`,pos(p)===1?'top':'')).join(''));
+  const D=s.players.filter(dh);put('dhanda',D.length?`<div class="dh"><b>ধান্দাবাজ কারা?</b><p>যারা সৎ দলের হয়েও নিজের পয়েন্টের লোভে শহর থেকে চুরি করেছে। প্রতি চুরিতে শহর ২ পয়েন্ট হারিয়েছে।</p><ul>${D.map(p=>`<li><b>${esc(p.name)}</b>: সৎ হয়েও ${bn(p.steals)} বার চুরি করেছে, শহরের ${bn(p.steals*2)} পয়েন্ট কমিয়েছে।</li>`).join('')}</ul></div>`:'');
+  put('mood',mood(s));
+  put('elog',s.log.length?s.log.map(l=>`<li>মিটিং ${bn(l.round)}: ${esc(l.by)} ${l.reason==='bell'?'ঘণ্টা বাজিয়েছে':l.reason==='loot'?'লুট খুঁজে পেয়েছে':'রিপোর্ট করেছে'} · ${l.out?esc(l.out)+' বের ('+ROLE[l.role]+')':'কেউ বের হয়নি'} · শহর ${bn(Math.floor(l.town))}</li>`).join(''):'<li>কোনো মিটিং হয়নি</li>');$('again').hidden=!host}
+ const chat=$('chat'),talk=ph==='chat'||ph==='end'||(ph==='lobby'&&!LOCAL);chat.hidden=!talk;chat.className=ph==='chat'?'full':'';
+ $('news').hidden=ph!=='chat';if(ph==='chat'){$('ntext').textContent=meetText(s);if(s.meet)put('nface',face(s.meet.by));const a=s.players.filter(p=>p.alive&&!p.bot);$('ready').hidden=!m.alive;$('ready').className=m.ready?'on':'';$('ready').textContent=`ভোটে যাই ${bn(a.filter(p=>p.done).length)}/${bn(a.length)}`}
+ const mute=ph==='chat'&&!m.alive;$('msg').disabled=mute;$('msg').placeholder=mute?'ভূতেরা কথা বলতে পারে না':'কিছু লিখুন';
+ const box=$('msgs'),stick=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+ let popped=0;for(const x of s.msgs){if(x.i<=since)continue;since=x.i;const li=document.createElement('li'),p=P[x.by];
+  if(!x.by){li.className='sys';li.textContent=bn(x.text);if(ph==='roam'){toast(x.text);if(x.text.includes('চুরি হয়েছে'))sfx('alert')}}else{if(x.by===m.id)li.className='mine';else if(since&&!popped){popped=1;sfx('pop')}else li.innerHTML=face(x.by);const d=document.createElement('div');if(x.by!==m.id){const n=document.createElement('small');n.textContent=p?p.name:'চলে গেছে';d.append(n)}d.append(x.text);li.append(d)}box.append(li)}
+ if(stick||s.msgs.some(x=>x.by===m.id))box.scrollTop=box.scrollHeight;fx(s,m,ph);clock()}
+function poll0(){setTimeout(poll,0)}
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return bn(Math.floor(t/60))+':'+bn(String(t%60).padStart(2,'0'))};
+function clock(){if(!S)return;$('clock').hidden=!deadline;$('clock').textContent=`মিটিং ${bn(S.round)} · ${mmss(deadline-Date.now())}`;$('ptime').textContent='সময় বাকি '+mmss(S.roamLeft-(Date.now()-S._w))}
+
+// ---------- Sounds, made on the fly with Web Audio (no files needed) ----------
+let AC=null,muted=store.get('chor-mute')==='1';
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+addEventListener('pointerdown',()=>{if(!muted)ac()},{capture:true});
+function tone(f,t0,d,o={}){const c=AC,t=c.currentTime+t0,x=c.createOscillator(),g=c.createGain();x.type=o.type||'sine';x.frequency.setValueAtTime(f,t);if(o.f2)x.frequency.exponentialRampToValueAtTime(o.f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol||.2,t+(o.a||.01));g.gain.exponentialRampToValueAtTime(.0001,t+d);x.connect(g).connect(c.destination);x.start(t);x.stop(t+d+.05)}
+function noise(t0,d,o={}){const c=AC,t=c.currentTime+t0,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const sr=c.createBufferSource();sr.buffer=b;const fl=c.createBiquadFilter();fl.type=o.type||'bandpass';fl.frequency.setValueAtTime(o.f||1200,t);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t+d);fl.Q.value=o.q||1;const g=c.createGain();g.gain.setValueAtTime(o.vol||.25,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);sr.connect(fl).connect(g).connect(c.destination);sr.start(t)}
+const SFX={
+ work:()=>{for(let i=0;i<3;i++){noise(i*.22,.07,{f:2500,q:3,vol:.3});tone(180,i*.22,.08,{type:'square',vol:.05})}},
+ done:()=>{tone(660,0,.15,{type:'triangle'});tone(880,.1,.15,{type:'triangle'});tone(1320,.2,.3,{type:'triangle'})},
+ sneak:()=>[0,.3,.6].forEach((t,i)=>tone(i===1?98:110,t,.22,{type:'triangle',vol:.25})),
+ coin:()=>{tone(988,0,.08,{type:'square',vol:.1});tone(1319,.08,.35,{type:'square',vol:.1})},
+ clang:()=>{noise(0,.25,{f:3000,q:8,vol:.35});tone(220,0,.4,{type:'triangle',vol:.2,f2:140})},
+ tunnel:()=>noise(0,1.1,{f:300,f2:900,vol:.2,type:'lowpass'}),
+ alert:()=>{tone(880,0,.12,{type:'square',vol:.08});tone(660,.14,.12,{type:'square',vol:.08})},
+ spot:()=>{tone(1200,0,.08,{type:'sawtooth',vol:.08});tone(1600,.1,.2,{type:'sawtooth',vol:.08})},
+ siren:()=>{for(let i=0;i<4;i++){tone(650,i*.6,.3,{type:'sawtooth',vol:.11,f2:1300,a:.02});tone(1300,i*.6+.3,.3,{type:'sawtooth',vol:.11,f2:650,a:.02})}tone(1568,0,1.4,{vol:.14});tone(2093,0,1.2,{vol:.06})},
+ click:()=>tone(300,0,.05,{type:'square',vol:.07}),
+ pop:()=>tone(700,0,.07,{vol:.08,f2:1000}),
+ whoosh:()=>noise(0,.5,{f:400,f2:3000,q:.8,vol:.3}),
+ thud:()=>{tone(150,0,.35,{vol:.5,f2:45});noise(0,.15,{f:800,vol:.4,type:'lowpass'})},
+ slam:()=>{tone(90,0,.4,{vol:.5,f2:40});noise(0,.3,{f:500,q:.7,vol:.45,type:'lowpass'})},
+ caught:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.35,{type:'triangle',vol:.18})),
+ sad:()=>[392,349,330,262].forEach((f,i)=>tone(f,i*.25,.4,{type:'triangle',vol:.16})),
+ win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.14,.3,{type:'square',vol:.07})),
+ lose:()=>[330,311,294,262].forEach((f,i)=>tone(f,i*.3,.45,{type:'sawtooth',vol:.06})),
+ dark:()=>{tone(440,0,.9,{type:'sawtooth',vol:.12,f2:60});noise(0,.3,{f:200,vol:.3,type:'lowpass'})},
+ light:()=>[392,523,659,784].forEach((f,i)=>tone(f,i*.08,.25,{type:'triangle',vol:.15})),
+ reveal:()=>{tone(196,0,.6,{type:'triangle',vol:.15});tone(294,.15,.8,{type:'triangle',vol:.12})}};
+function sfx(n,delay=0){if(muted||!SFX[n])return 0;const go=()=>{if(muted||!ac())return;try{SFX[n]()}catch(e){}};return delay?setTimeout(go,delay):(go(),0)}
+function sndLabel(){$('snd').textContent=muted?'শব্দ বন্ধ':'শব্দ চালু'}
+function sounds(p,s){if(!p||p.code!==s.code)return;const a=p.me,b=s.me;
+ if(p.phase!==s.phase){if(s.phase==='chat'&&p.phase==='roam')sfx('siren');else if(s.phase==='vote')sfx('pop');else if(s.phase==='end')sfx(s.winner===b.role?'win':'lose');else if(s.phase==='roam'&&s.round===0)sfx('reveal')}
+ if(s.phase==='roam'&&p.phase==='roam'){if(!a.act&&b.act)sfx(b.act.k==='steal'?'sneak':'work');
+  if(a.act&&!b.act&&a.act.left>400&&b.steals===a.steals&&b.work===a.work)toast(a.act.k==='steal'?'চুরি মাঝপথে থেমে গেছে, তাই গোনা হয়নি। পুরোটা শেষ না হওয়া পর্যন্ত নড়বেন না।':'কাজ মাঝপথে থেমে গেছে। পুরোটা শেষ না হওয়া পর্যন্ত নড়বেন না।');if(b.work>a.work)sfx('done');if(b.steals>a.steals)sfx('coin');
+  if(!p.dark&&s.dark)sfx('dark');if(p.dark&&!s.dark)sfx('light');
+  if((a.under==null)!==(b.under==null))sfx('clang');if(!a.travel&&b.travel)sfx('tunnel');if(!a.wit&&b.wit)sfx('spot')}}
+// ---------- The town you walk around in ----------
+const M=window.Engine.MAP,NS='http://www.w3.org/2000/svg',KS='stroke="#13292c"';
+function drawMap(){
+ let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;let o=`<rect x="-400" y="-400" width="${M.W+800}" height="${M.H+800}" fill="#7fbf5c"/><rect width="${M.W}" height="${M.H}" fill="#a8d97f"/>`;
+ for(let i=0;i<220;i++){const x=(R()*M.W).toFixed(0),y=(R()*M.H).toFixed(0);o+=`<path d="M${x} ${y}l2-6 2 6 2-5 1 5" fill="none" stroke="#8cc76a" stroke-width="1.5"/>`}
+ o+=`<rect x="262" y="192" width="296" height="166" rx="20" fill="#93d06e"/><path d="M262 300q80-10 70-70M558 250q-60 30-90 110" stroke="#e8d7ae" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+ o+=`<rect x="262" y="432" width="296" height="176" fill="#ead2a2"/><path d="${Array.from({length:14},(_,i)=>`M${262+i*22} 432v176`).join('')}${Array.from({length:8},(_,i)=>`M262 ${432+i*22}h296`).join('')}" stroke="#dcc08a" stroke-width="1"/>`;
+ o+=`<rect x="272" y="664" width="276" height="124" rx="6" fill="#86c95f" stroke="#fff" stroke-width="3"/><path d="M410 664v124" stroke="#fff" stroke-width="3"/><circle cx="410" cy="726" r="28" fill="none" stroke="#fff" stroke-width="3"/><path d="M272 706h-6v40h6M548 706h6v40h-6" stroke="#fffdf7" stroke-width="4" fill="none"/>`;
+ const RD=[[0,150,1200,40,0],[0,610,1200,40,0],[220,0,40,800,0],[920,0,40,800,0],[0,360,1200,70,1],[560,0,70,800,1]];
+ RD.forEach(([x,y,w,h])=>o+=`<rect x="${x-7}" y="${y-7}" width="${w+14}" height="${h+14}" fill="#d9cfbc"/>`);
+ RD.forEach(([x,y,w,h])=>o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#5d6a72"/>`);
+ RD.forEach(([x,y,w,h,m])=>o+=w>h?`<path d="M${x} ${y+h/2}h${w}" stroke="${m?'#ffd03b':'#e9eef0'}" stroke-width="${m?3:2}" stroke-dasharray="14 12"/>`:`<path d="M${x+w/2} ${y}v${h}" stroke="${m?'#ffd03b':'#e9eef0'}" stroke-width="${m?3:2}" stroke-dasharray="14 12"/>`);
+ for(let k=0;k<6;k++)o+=`<rect x="${565+k*11}" y="340" width="7" height="16" fill="#fffdf7"/><rect x="${565+k*11}" y="434" width="7" height="16" fill="#fffdf7"/><rect x="538" y="${366+k*11}" width="16" height="7" fill="#fffdf7"/><rect x="636" y="${366+k*11}" width="16" height="7" fill="#fffdf7"/>`;
+ // pond with ducks and ripples
+ o+=`<ellipse cx="400" cy="275" rx="72" ry="42" fill="#e8d7ae"/><ellipse cx="400" cy="275" rx="66" ry="36" fill="url(#water)" ${KS} stroke-width="2"/>`;
+ [[372,262,9],[425,290,7],[440,258,5]].forEach(([x,y,q])=>o+=`<circle cx="${x}" cy="${y}" r="${q}" fill="none" stroke="#e6f8ff" stroke-width="1.5" opacity=".7"/>`);
+ o+=`<path d="M360 290a6 6 0 1 1 10 0z" fill="#2f9e6e"/><path d="M430 262a5 5 0 1 1 9 0z" fill="#2f9e6e"/>`;
+ o+=`<g><path d="M430 280q0-8 9-8 4 0 6 4l5-1-4 4q0 7-9 7h-6q-2-2-1-6z" fill="#fffdf7" ${KS} stroke-width="1.5"/><circle cx="441" cy="275" r="1.2" fill="#13292c"/><path d="M449 275l5 1-5 2z" fill="#f47b2a"/></g>`;
+ // trees
+ const tree=(x,y,r)=>`<ellipse cx="${x+4}" cy="${y+r*.8}" rx="${r}" ry="${r*.45}" fill="#13292c" opacity=".18"/><circle cx="${x}" cy="${y}" r="${r}" fill="#2f9e6e" ${KS} stroke-width="2"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.35}" fill="#5cc48f"/>`;
+ [[282,212,14],[540,208,15],[545,345,12],[275,345,13],[330,340,10],[480,205,10],[12,340,12],[1190,340,12],[1188,600,13],[12,600,12],[600,790,10],[905,790,12],[240,795,10]].forEach(t=>o+=tree(...t));
+ // rickshaw stand
+ const rk=(x,y,c)=>`<g transform="translate(${x} ${y})"><circle cx="0" cy="18" r="7" fill="none" ${KS} stroke-width="2"/><circle cx="26" cy="20" r="5" fill="none" ${KS} stroke-width="2"/><path d="M-6 6q2-14 16-12v12z" fill="${c}" ${KS} stroke-width="1.6"/><path d="M-5 6h16v7H-5z" fill="#c81e3a" ${KS} stroke-width="1.6"/><path d="M5 13L26 20M20 8l6 12" ${KS} stroke-width="2"/></g>`;
+ o+=`<rect x="640" y="725" width="130" height="62" rx="6" fill="#d9cfbc"/>`+rk(655,738,'#ffd03b')+rk(705,742,'#14a3a8')+rk(745,737,'#f0517c');
+ // buildings
+ M.B.forEach((b,i)=>{
+  o+=`<rect x="${b.x+6}" y="${b.y+7}" width="${b.w}" height="${b.h}" rx="5" fill="#13292c" opacity=".2"/>`;
+  if(b.k==='stall'){o+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3" fill="${b.c}" ${KS} stroke-width="2"/>`;for(let k=1;k<b.w/10;k+=2)o+=`<rect x="${b.x+k*10}" y="${b.y+1}" width="10" height="${b.h-2}" fill="#fffdf7" opacity=".85"/>`;o+=`<path d="M${b.x} ${b.y+b.h}q${b.w/8} 8 ${b.w/4} 0t${b.w/4} 0 ${b.w/4} 0 ${b.w/4} 0" fill="${b.c}" ${KS} stroke-width="2"/><circle cx="${b.x+14}" cy="${b.y+b.h+14}" r="5" fill="#f47b2a" ${KS}/><circle cx="${b.x+26}" cy="${b.y+b.h+15}" r="5" fill="#ffd03b" ${KS}/><circle cx="${b.x+38}" cy="${b.y+b.h+14}" r="5" fill="#2f9e6e" ${KS}/>`;return}
+  const f=26,cx=b.x+b.w/2,roof=b.k==='hall'?'#ece4cf':b.k==='bank'?'#7d8a91':['#c8553d','#07545c','#a8622d','#4f7fd0'][i%4],dk=mix(roof,'#13292c',.25);
+  o+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h-f+4}" rx="5" fill="${roof}" ${KS} stroke-width="2.2"/>`;
+  for(let y=b.y+10;y<b.y+b.h-f-2;y+=10)o+=`<path d="M${b.x+5} ${y}h${b.w-10}" stroke="${dk}" stroke-width="1.5" opacity=".5"/>`;
+  o+=`<rect x="${b.x}" y="${b.y+b.h-f}" width="${b.w}" height="${f}" fill="${b.c}" ${KS} stroke-width="2.2"/>`;
+  for(let x=b.x+8;x+10<b.x+b.w-4;x+=18)if(Math.abs(x+5-cx)>14)o+=`<rect x="${x}" y="${b.y+b.h-f+6}" width="10" height="9" rx="1.5" fill="#bfe6ff" ${KS} stroke-width="1.4"/>`;
+  o+=`<path d="M${cx-8} ${b.y+b.h}v-14a8 6 0 0 1 16 0v14z" fill="#8a4b3a" ${KS} stroke-width="1.6"/>`;
+  if(b.k==='house')o+=`<rect x="${b.x+b.w-24}" y="${b.y+8}" width="10" height="14" fill="#8a4b3a" ${KS} stroke-width="1.5"/>`;
+  if(b.k==='hall')o+=`<circle cx="${cx}" cy="${b.y+(b.h-f)/2}" r="26" fill="#14a3a8" ${KS} stroke-width="2.2"/><circle cx="${cx-8}" cy="${b.y+(b.h-f)/2-8}" r="7" fill="#8fdcd2"/><path d="M${cx} ${b.y+(b.h-f)/2-26}v-22" ${KS} stroke-width="2.5"/><path d="M${cx} ${b.y+(b.h-f)/2-48}h18l-4 6 4 6h-18z" fill="#2f9e6e" ${KS} stroke-width="1.5"/><circle cx="${cx+8}" cy="${b.y+(b.h-f)/2-42}" r="3" fill="#c81e3a"/>`;
+  if(b.k==='school')o+=`<path d="M${b.x+20} ${b.y+12}v-30" ${KS} stroke-width="2.5"/><path d="M${b.x+20} ${b.y-18}h20v13h-20z" fill="#2f9e6e" ${KS} stroke-width="1.5"/><circle cx="${b.x+30}" cy="${b.y-11.5}" r="3.6" fill="#c81e3a"/>`;
+  if(b.k==='bank')for(let x=b.x+10;x<b.x+b.w-6;x+=16)o+=`<rect x="${x}" y="${b.y+b.h-f+2}" width="6" height="${f-2}" fill="#fffdf7" ${KS} stroke-width="1.2"/>`;
+  if(b.n){const tw=b.n.length*7+16;o+=`<rect x="${cx-tw/2}" y="${b.y+b.h-f-16}" width="${tw}" height="17" rx="4" fill="#fffdf7" ${KS} stroke-width="1.8"/><text x="${cx}" y="${b.y+b.h-f-3.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#13292c" font-family="Hind Siliguri,Noto Sans Bengali,Bangla Sangam MN,Kohinoor Bangla,sans-serif">${b.n}</text>`}
+ });
+ // things to do
+ const ICON={lamp:(x,y)=>`<path d="M${x+10} ${y+4}v-34" ${KS} stroke-width="3"/><path d="M${x+2} ${y-30}h16l-3-8h-10z" fill="#ffd03b" ${KS} stroke-width="1.6"/>`,
+  bin:(x,y)=>`<path d="M${x+6} ${y-14}h14l-2 18h-10z" fill="#2f9e6e" ${KS} stroke-width="1.8"/><path d="M${x+4} ${y-16}h18" ${KS} stroke-width="3" stroke-linecap="round"/>`,
+  well:(x,y)=>`<path d="M${x+8} ${y+2}v-22h6v22z" fill="#4f7fd0" ${KS} stroke-width="1.6"/><path d="M${x+14} ${y-16}l10-6" ${KS} stroke-width="3" stroke-linecap="round"/><path d="M${x+2} ${y-12}h6" ${KS} stroke-width="3"/><ellipse cx="${x+6}" cy="${y+4}" rx="7" ry="3" fill="#8fe0ff" ${KS} stroke-width="1.2"/>`,
+  tree:(x,y)=>`<circle cx="${x+12}" cy="${y-12}" r="11" fill="#5cc48f" ${KS} stroke-width="1.8"/><path d="M${x+12} ${y-1}v6" ${KS} stroke-width="3"/><ellipse cx="${x+12}" cy="${y+5}" rx="9" ry="3" fill="#8a4b3a"/>`,
+  drain:(x,y)=>`<rect x="${x-10}" y="${y+6}" width="22" height="11" rx="2" fill="#3b4348" ${KS} stroke-width="1.5"/><path d="M${x-5} ${y+6}v11M${x} ${y+6}v11M${x+5} ${y+6}v11" stroke="#8a969c" stroke-width="1.5"/>`,
+  paint:(x,y)=>`<path d="M${x+6} ${y-10}h12v12h-12z" fill="#f0517c" ${KS} stroke-width="1.6"/><path d="M${x+5} ${y-11}h14" ${KS} stroke-width="2"/>`,
+  poster:(x,y)=>`<path d="M${x+12} ${y+4}v-12" ${KS} stroke-width="2.5"/><rect x="${x+2}" y="${y-28}" width="20" height="20" fill="#fffdf7" ${KS} stroke-width="1.6"/><path d="M${x+6} ${y-22}h12M${x+6} ${y-17}h9" stroke="#c81e3a" stroke-width="2"/>`,
+  flower:(x,y)=>`<ellipse cx="${x+12}" cy="${y+2}" rx="14" ry="6" fill="#8a4b3a"/>${[0,8,16].map((d,k)=>`<circle cx="${x+4+d}" cy="${y-2}" r="3.5" fill="${['#f0517c','#ffd03b','#b98ad0'][k]}" ${KS} stroke-width="1"/>`).join('')}`};
+ M.TASKS.forEach(t=>o+=ICON[t.k](t.x,t.y));
+ M.HOLES.forEach(h=>o+=`<circle cx="${h.x}" cy="${h.y}" r="12" fill="#4a5258" ${KS} stroke-width="2"/><path d="M${h.x-8} ${h.y}h16M${h.x} ${h.y-8}v16M${h.x-6} ${h.y-6}l12 12M${h.x+6} ${h.y-6}l-12 12" stroke="#6f7a80" stroke-width="1.6"/>`);
+ o+=`<path d="M${M.BELL.x+16} ${M.BELL.y+6}v-34h-16" ${KS} stroke-width="3" fill="none"/><path d="M${M.BELL.x-8} ${M.BELL.y-10}q0-14 8-14t8 14l3 4h-22z" fill="#ffd03b" ${KS} stroke-width="1.8"/><circle cx="${M.BELL.x}" cy="${M.BELL.y-3}" r="2.5" fill="#a8622d"/>`;
+ return o}
+const BAG=`<g transform="translate(0 -54)" class="hop"><path d="M-6 -6C-15 0-14 12 0 12s15-12 6-18z" fill="#b5713a" ${KS} stroke-width="1.6"/><path d="M-5-12h10l-3 6h-4z" fill="#d48a4a" ${KS} stroke-width="1.4"/><text y="8" text-anchor="middle" font-size="11" font-weight="800" fill="#ffd03b">৳</text></g>`;
+const GEAR=`<g transform="translate(0 -54)"><g class="gear"><circle r="8" fill="#8a969c" ${KS} stroke-width="1.6" stroke-dasharray="4 2.3"/><circle r="3" fill="#fffdf7" ${KS} stroke-width="1.2"/></g></g>`;
+let fogK='',ptrK='',ents={},camX=775,camY=395,vw=0,vh=0,sc=1,lastF=0,actKey='',markKey='',lootKey='',lastActs=0,toastT;
+function clearEnts(){for(const id in ents)ents[id].g.remove();ents={}}
+function toast(t){const e=$('ptoast');e.textContent=bn(t);e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3200)}
+function meetText(s){const m=s.meet;if(!m)return'মিটিং';const by=(s.players.find(p=>p.id===m.by)||{}).name||'কেউ';return m.reason==='bell'?by+' জরুরি মিটিং ডেকেছে!':m.reason==='loot'?by+' খুঁজে পেয়েছে: '+m.info+' লুট!':by+' রিপোর্ট করেছে!'}
+function flash(s){const f=document.createElement('div');f.id='flash';f.innerHTML=`<div class="fl1">${face(s.meet.by)}<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46q0-34 18-34t18 34l6 6H8z" fill="#ffd03b" ${KS} stroke-width="3"/><circle cx="32" cy="56" r="5" fill="#a8622d" ${KS} stroke-width="2"/></svg></div><b>${s.meet.reason==='bell'?'জরুরি মিটিং!':'রিপোর্ট!'}</b><span></span>`;f.querySelector('span').textContent=meetText(s);document.body.append(f);setTimeout(()=>f.remove(),2900)}
+function ent(id){let e=ents[id];if(e)return e;const P=S.players.find(p=>p.id===id)||{name:'?'},g=document.createElementNS(NS,'g');g.setAttribute('class','pl');
+ const mate=S.me.role==='corrupt'&&P.role==='corrupt'&&id!==S.me.id;
+ g.innerHTML=`<ellipse rx="13" ry="4" cy="1" fill="#13292c" opacity=".25"/><g class="fl"><g class="wk">${face(id).replace('<svg ','<svg x="-21" y="-41" width="42" height="42" ')}</g></g><g class="ic"></g><text class="nm${mate?' mate':''}${id===S.me.id?' me':''}" y="16" text-anchor="middle"></text>`;
+ g.querySelector('text').textContent=id===S.me.id?'আপনি':P.name;$('ents').append(g);return ents[id]={g,x:null,y:null,ic:''}}
+const near=(m,t,d=M.NEAR)=>Math.hypot(m.x-t.x,m.y-t.y)<=d-2;
+function actions(m,age){
+ const L=[],cd=v=>Math.max(0,v-age);
+ if(m.under!=null)return L;
+ if(m.act){L.push({k:'busy'+m.act.k,t:{steal:'চুরি চলছে… নড়বেন না',sabo:'বাতি নেভানো হচ্ছে…',fix:'বাতি ঠিক হচ্ছে…'}[m.act.k]||'কাজ চলছে…',c:'busy'});return L}
+ if(m.alive&&m.wit){const n=(S.players.find(p=>p.id===m.wit.t)||{}).name||'কাউকে';L.push({k:'rep'+m.wit.t,t:'রিপোর্ট করুন!',s:`${n} কে ${m.wit.k==='hole'?'ম্যানহোলে ঢুকতে বা বেরোতে':'চুরি করতে'} দেখেছেন`,c:'bad pulse',f:()=>act('report')})}
+ const li=(S.loot||[]).find(i=>near(m,M.SHOPS[i],M.NEAR+8));if(m.alive&&li!=null)L.push({k:'loot'+li,t:'রিপোর্ট: '+M.SHOPS[li].n+' লুট হয়েছে!',c:'bad',f:()=>act('report')});
+ const bad=m.role==='corrupt';
+ if((m.role==='honest'||m.alive)&&near(m,M.TASKS[m.task]))L.push({k:'t'+m.task,t:M.TASKS[m.task].n,s:bad?'ভান: পয়েন্ট পাবেন না, কিন্তু দেখতে আসল কাজের মতো':'',c:'main',f:()=>act('task',m.task)});
+ if(m.alive){const si=M.SHOPS.findIndex(x=>near(m,x)),sc2=cd(m.stealCd);if(si>=0)L.push({k:'s'+si+Math.ceil(sc2/1000),t:sc2>0?'চুরি করা যাবে '+mmss(sc2)+' পরে':'চুরি করুন: '+M.SHOPS[si].n,s:sc2>0?'':'শহর −২, আপনার +২ পয়েন্ট',c:'steal',d:sc2>0,f:()=>act('steal',si)})}
+ const lamp=M.TASKS.findIndex(t=>t.k==='lamp'&&near(m,t));
+ if(lamp>=0&&m.role==='honest'&&m.alive&&S.dark)L.unshift({k:'fix'+lamp,t:'বাতি ঠিক করুন!',s:'জরুরি: সবাই অন্ধকারে কম দেখছে · +১ পয়েন্ট',c:'bad pulse',f:()=>act('fix',lamp)});
+ if(lamp>=0&&bad&&m.alive){const sl=cd(S.saboLeft);L.push({k:'sabo'+lamp+S.dark+Math.ceil(sl/1000),t:S.dark?'বাতি এখন নেভানো':sl>0?'নাশকতা '+mmss(sl)+' পরে':'বাতি নিভিয়ে দিন',s:S.dark||sl>0?'':'নাশকতা: সৎরা কিছুক্ষণ কম দেখবে · +১ পয়েন্ট',c:'steal',d:S.dark||sl>0,f:()=>act('sabo',lamp)})}
+ if(bad&&m.alive){const ti=M.TASKS.findIndex((t,i)=>i!==m.task&&near(m,t));if(ti>=0)L.push({k:'f'+ti,t:'কাজের ভান করুন',f:()=>act('task',ti)});
+  const hi=M.HOLES.findIndex(h=>near(m,h,30)),hc=cd(m.holeCd);if(hi>=0)L.push({k:'h'+hi+Math.ceil(hc/1000),t:hc>0?'ম্যানহোল '+mmss(hc)+' পরে':'ম্যানহোলে নামুন',d:hc>0,f:()=>act('hole',hi)})}
+ if(m.alive&&near(m,M.BELL,40))L.push({k:'bell'+m.bells,t:m.bells?'ঘণ্টা বাজান: জরুরি মিটিং':'আপনি আগেই ঘণ্টা বাজিয়েছেন',d:!m.bells,c:m.bells?'main':'',f:()=>act('bell')});
+ return L}
+function job(m,age){
+ if(m.under!=null)return'';
+ if(S.dark&&m.alive)return m.role==='honest'?'বাতি নিভে গেছে! যেকোনো ল্যাম্পপোস্টে গিয়ে ঠিক করুন ('+mmss(S.darkLeft-age)+')':'বাতি নিভেছে! সৎরা এখন কম দেখছে ('+mmss(S.darkLeft-age)+')';
+ if(m.role==='honest')return(m.alive?'আপনার কাজ: ':'ভূত হয়েও কাজ করতে পারেন: ')+M.TASKS[m.task].n;
+ if(!m.alive)return'আপনি ভূত। শুধু দেখুন, অন্যরা আপনাকে দেখতে পায় না।';
+ const c=Math.max(0,m.stealCd-age);return 'ভানের কাজ: '+M.TASKS[m.task].n+' · চুরি '+(c>0?mmss(c)+' পরে':'এখনই পারবেন')}
+// The town never changes, so draw it once into a picture: moving one picture is far cheaper for phones than redrawing thousands of shapes.
+function raster(){
+ const X=-300,Y=-300,W=M.W+600,H=M.H+600,k=Math.min(1.8,Math.max(1.2,(window.devicePixelRatio||1)*sc));
+ const src=`<svg xmlns="http://www.w3.org/2000/svg" width="${W*k}" height="${H*k}" viewBox="${X} ${Y} ${W} ${H}"><defs><radialGradient id="water" cx=".4" cy=".35"><stop offset="0" stop-color="#8fe0ff"/><stop offset="1" stop-color="#3a9bd1"/></radialGradient></defs>${drawMap()}</svg>`;
+ const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=W*k;c.height=H*k;c.getContext('2d').drawImage(img,0,0);
+  c.toBlob(b=>{if(!b)return;const im=new Image();im.alt='';im.onload=()=>{const g=$('gl');g.style.width=W+'px';g.style.height=H+'px';g.dataset.x=X;g.dataset.y=Y;g.replaceChildren(im);$('ground').replaceChildren(document.createComment('raster'))};im.src=URL.createObjectURL(b)})}catch(e){}};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)}
+function frame(){
+ requestAnimationFrame(frame);
+ const now=performance.now(),dt=Math.min(.1,(now-lastF)/1000);lastF=now;
+ if(!S||S.phase!=='roam'||$('s-play').hidden)return;
+ const svg=$('map'),w=svg.clientWidth,h=svg.clientHeight;if(!w)return;
+ if(w!==vw||h!==vh){vw=w;vh=h;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);sc=Math.max(.75,Math.min(1.7,Math.min(w,h)/(2*M.VIS+70)))}
+ if(!$('ground').firstChild){$('ground').innerHTML=drawMap();raster()}
+ const m=S.me,age=Math.min(.3,(now-S._t)/1000),ag=now-S._t,keep=new Set();let me=null;
+ const list=[...S.seen,{id:m.id,x:m.x,y:m.y,vx:m.vx,vy:m.vy,act:m.act&&m.act.k,ghost:!m.alive,me:1,hide:m.under!=null}];
+ for(const p of list){if(p.hide)continue;keep.add(p.id);const e=ent(p.id),tx=p.x+p.vx*age,ty=p.y+p.vy*age;
+  if(e.x==null||Math.hypot(tx-e.x,ty-e.y)>140){e.x=tx;e.y=ty}else{const k=1-Math.exp(-dt*12);e.x+=(tx-e.x)*k;e.y+=(ty-e.y)*k}
+  e.g.setAttribute('transform',`translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})`);
+  const mv=Math.abs(p.vx)+Math.abs(p.vy)>1;e.g.classList.toggle('mv',mv);if(p.vx<-1)e.lf=1;if(p.vx>1)e.lf=0;e.g.classList.toggle('lf',!!e.lf);e.g.classList.toggle('gh',!!p.ghost);
+  const ic=p.act||'';if(e.ic!==ic){e.ic=ic;e.g.querySelector('.ic').innerHTML=ic==='steal'?BAG:ic==='task'?GEAR:''}
+  if(p.me)me=e}
+ for(const id in ents)if(!keep.has(id)){ents[id].g.remove();delete ents[id]}
+ if(me&&$('ents').lastChild!==me.g)$('ents').append(me.g);
+ const fx=me?me.x:m.x,fy=me?me.y:m.y,uo=m.under!=null&&!$('under').hidden?Math.min(h*.3,$('under').offsetHeight/2)/sc:0;camX=fx;camY=fy+uo;
+ const tx=w/2-camX*sc,ty=h/2-camY*sc;$('world').setAttribute('transform',`translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${sc.toFixed(3)})`);const gl=$('gl');if(gl.firstChild)gl.style.transform=`translate3d(${(tx+(+gl.dataset.x)*sc).toFixed(1)}px,${(ty+(+gl.dataset.y)*sc).toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
+ const fr=m.under!=null&&m.travel?1:(m.vis||M.VIS)*sc,fk=m.alive?`radial-gradient(circle at ${(w/2).toFixed(0)}px ${(h/2-uo*sc).toFixed(0)}px,transparent ${(fr*.8).toFixed(0)}px,rgba(8,12,32,${S.dark?.9:.68}) ${fr.toFixed(0)}px)`:'none';if(fogK!==fk){fogK=fk;$('fogd').style.background=fk}
+ // my task marker, thief hints, loot marks
+ const mk=(S.dark&&m.alive?'D':'')+(m.role==='honest'?'t'+m.task:m.role==='corrupt'&&m.alive?'c'+m.task+'.'+(m.stealCd-ag>0?1:0)+(m.under!=null?'u'+m.under+m.travel:''):'');
+ if(mk!==markKey){markKey=mk;let o='';
+  if(m.role==='honest'){const t=M.TASKS[m.task];o=`<circle class="mk" cx="${t.x}" cy="${t.y}" r="20" fill="#ffd03b" fill-opacity=".35" stroke="#ffd03b" stroke-width="3"/>`}
+  else if(mk){o=M.HOLES.map((h,i)=>`<circle class="mk" cx="${h.x}" cy="${h.y}" r="17" fill="none" stroke="#c81e3a" stroke-width="2.5" stroke-dasharray="5 4"/>`+(m.under!=null&&!m.travel&&i!==m.under?`<circle cx="${h.x}" cy="${h.y}" r="26" fill="#c81e3a" fill-opacity=".25"/>`:'')+(m.under===i&&!m.travel?`<g transform="translate(${h.x} ${h.y})"><ellipse rx="16" ry="9" cy="2" fill="#0c1013"/><path d="M-15-4q15-10 30 0" fill="#4a5258" stroke="#13292c" stroke-width="2"/><g class="peek"><ellipse cx="-5" cy="2" rx="3.6" ry="4" fill="#fff"/><ellipse cx="5" cy="2" rx="3.6" ry="4" fill="#fff"/><circle cx="-4" cy="3" r="1.8" fill="#13292c"/><circle cx="6" cy="3" r="1.8" fill="#13292c"/></g></g>`:'')).join('');
+   {const t=M.TASKS[m.task];o+=`<circle class="mk" cx="${t.x}" cy="${t.y}" r="20" fill="#ffd03b" fill-opacity=".35" stroke="#ffd03b" stroke-width="3"/>`}
+   if(m.stealCd-ag<=0)o+=M.SHOPS.map(x=>`<circle class="mk" cx="${x.x}" cy="${x.y}" r="14" fill="#ffd03b" fill-opacity=".3" stroke="#ffd03b" stroke-width="2"/>`).join('')}
+  if(S.dark&&m.alive&&m.role==='honest')o+=M.TASKS.filter(t=>t.k==='lamp').map(t=>`<circle class="mk" cx="${t.x}" cy="${t.y}" r="24" fill="#c81e3a" fill-opacity=".3" stroke="#c81e3a" stroke-width="3"/>`).join('');
+  $('markL').innerHTML=o}
+ const lk=(S.loot||[]).join();if(lk!==lootKey){lootKey=lk;$('lootL').innerHTML=(S.loot||[]).map(i=>{const x=M.SHOPS[i];return `<g transform="translate(${x.x} ${x.y-6})"><g class="hop"><path d="M-22-30h44v18h-44z" fill="#c81e3a" ${KS} stroke-width="1.8"/><text y="-16.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">লুট!</text></g><path d="M-8 0h16v-9h-16zM-5-9v-5a5 5 0 0 1 9-2" fill="#ffd03b" ${KS} stroke-width="1.6"/></g>`}).join('')}
+ // arrow to my task when it is out of sight
+ let pt='';if((m.role==='honest'||m.alive)&&m.under==null){const t=M.TASKS[m.task],dx=t.x-fx,dy=t.y-fy,d=Math.hypot(dx,dy);if(d>M.VIS*.85){const a=Math.atan2(dy,dx),R=(m.vis||M.VIS)*sc-22,x=w/2+Math.cos(a)*R,y=h/2+Math.sin(a)*R;pt=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a*180/Math.PI).toFixed(1)})"><path d="M14 0-8-11-3 0-8 11z" fill="#ffd03b" ${KS} stroke-width="2.2" stroke-linejoin="round"/></g>`}}
+ if(pt!==ptrK){ptrK=pt;$('ptr').innerHTML=pt}
+ // buttons
+ const busy=$('pacts').querySelector('.busy i');if(busy&&m.act)busy.style.width=Math.min(100,(1-(m.act.left-ag)/m.act.dur)*100)+'%';
+ if(now-lastActs>150){lastActs=now;$('pjob').textContent=job(m,ag);$('pjob').hidden=!$('pjob').textContent;
+  const L=actions(m,ag),k=L.map(a=>a.k).join('|');
+  if(k!==actKey){actKey=k;const box=$('pacts');box.textContent='';L.forEach(a=>{const b=document.createElement('button');b.className=a.c||'';b.disabled=!!a.d;b.textContent=a.t;if(a.s){const sm=document.createElement('small');sm.textContent=a.s;b.append(sm)}if(a.c==='busy')b.prepend(document.createElement('i'));if(a.f)b.onclick=e=>{e.stopPropagation();a.f()};box.append(b)})}
+  const u=$('under');u.hidden=m.under==null;if(m.under!=null){const uk='u'+m.under+m.travel+m.to;if(u.dataset.k!==uk){u.dataset.k=uk;
+   $('utext').textContent=m.travel?'সুড়ঙ্গ দিয়ে যাচ্ছেন: '+M.HOLES[m.to].n+'…':'আপনি লুকিয়ে আছেন: '+M.HOLES[m.under].n+'। কেউ আপনাকে দেখতে পাচ্ছে না। আশেপাশে কেউ আছে কি না দেখে নিন।';
+   $('uexits').innerHTML=m.travel?'':`<button class="main up" data-up="1">এখানে উঠুন</button>`+M.HOLES.map((h,i)=>i===m.under?'':`<button data-go="${i}">${h.n}</button>`).join('')}}}
+}
+$('map').addEventListener('pointerdown',e=>{if(!S||S.phase!=='roam')return;const r=$('map').getBoundingClientRect(),x=camX+(e.clientX-r.left-vw/2)/sc,y=camY+(e.clientY-r.top-vh/2)/sc;
+ if(S.me.under!=null){if(S.me.travel)return;const i=M.HOLES.findIndex((h,i)=>i!==S.me.under&&Math.hypot(h.x-x,h.y-y)<40);if(i>=0)act('go',i);return}
+ const c=document.createElementNS(NS,'circle');c.setAttribute('class','tap');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',12);c.setAttribute('fill','none');c.setAttribute('stroke','#fffdf7');c.setAttribute('stroke-width','3');$('fxL').append(c);setTimeout(()=>c.remove(),600);
+ act('move',{x:Math.round(x),y:Math.round(y)})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-up]');if(!b||!S||S.me.under==null)return;b.dataset.up?act('up'):act('go',+b.dataset.go)});
+$('create').onclick=()=>enter({op:'create'});$('join').onclick=()=>{const code=$('code').value.trim().toUpperCase();code?enter({op:'join',code}):err('রুমের কোড লিখুন')};
+$('copy').onclick=async()=>{const u=location.origin+'/?r='+S.code;try{await navigator.clipboard.writeText(u);$('copy').textContent='কপি হয়েছে'}catch{err(u)}setTimeout(()=>$('copy').textContent='লিংক কপি করুন',2000)};
+$('rvok').onclick=()=>$('reveal').hidden=true;$('snd').onclick=()=>{muted=!muted;store.set('chor-mute',muted?'1':null);sndLabel();if(!muted){ac();sfx('pop')}};sndLabel();$('skip').onclick=()=>act('vote','skip');$('ready').onclick=()=>act('ready',!S.me.ready);
+$('start').onclick=()=>act('start');$('again').onclick=()=>act('again');$('addbot').onclick=()=>act('bot');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;const d=b.dataset;if(d.vote)act('vote',d.vote);if(d.kick)act('kick',d.kick);if(d.adj)act('set',{adj:S.adj+ +d.adj});if(d.min)act('set',{mins:S.mins+ +d.min})});
+$('say').onsubmit=e=>{e.preventDefault();const v=$('msg').value.trim();if(v){$('msg').value='';act('say',v)}$('msg').focus()};
+$('name').value=store.get('chor-name')||'';
+let G=store.get('chor-g');$('gm').innerHTML=face('p1',false,'m');$('gf').innerHTML=face('p2',false,'f');
+const gset=g=>{G=g;store.set('chor-g',g);document.querySelectorAll('#gpick button').forEach(b=>b.setAttribute('aria-checked',b.dataset.g===g))};if(G)gset(G);
+document.querySelectorAll('#gpick button').forEach(b=>b.onclick=()=>gset(b.dataset.g));town(15,15);
+if(LOCAL){$('online').hidden=true;$('localnote').hidden=false;$('create').textContent='খেলা শুরু করুন';$('create').className='main';setInterval(()=>window.Engine.tick(),100)}
+else{const q=new URLSearchParams(location.search).get('r');if(q)$('code').value=q.toUpperCase().slice(0,4);try{const o=JSON.parse(store.get('chor-me'));if(o&&(!q||o.code===q.toUpperCase())){me=o;poll()}}catch{}}
+let lastPoll=0;setInterval(()=>{const iv=S&&S.phase==='roam'?(LOCAL?100:150):1000;if(performance.now()-lastPoll>=iv){lastPoll=performance.now();poll()}},40);setInterval(clock,500);requestAnimationFrame(frame);
+}
+</script></body></html>
