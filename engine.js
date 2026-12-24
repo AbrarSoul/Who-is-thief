@@ -2,7 +2,7 @@
 (function (root) {
   const W = 1200, H = 800, C = 20, GW = W / C, GH = H / C, VIS = 170, SPD = 125, PR = 11;
   const T = { sabo: 2000, fix: 3000, dark: 40000, saboCd: 75000, task: 6000, steal: 2500, stealCd: 28000, first: 12000, shopCd: 30000, wit: 15000, loot: 60000, hole: 1200, holeCd: 5000, meetCd: 15000, game: 600000 };
-  const SECS = { vote: 40, result: 14 }, MIN = 5, MAX = 12, MISS = 3, NEAR = 34, DARKVIS = 85;
+  const SECS = { vote: 40, result: 14 }, MIN = 5, MISS = 3, NEAR = 34, DARKVIS = 85;
   const TUNE = Object.assign({ dmg: 2, gain: 0.2 }, root.TUNE || {}); // gain: points per task, times corrupt/honest count
   const DMG = TUNE.dmg; if (root.TUNE) Object.assign(T, root.TUNE.T || {});
 
@@ -89,7 +89,7 @@
   const rnd = n => Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 * n);
   const pick = a => a[rnd(a.length)];
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const corruptFor = n => n <= 6 ? 1 : n <= 9 ? 2 : 3;
+  const corruptFor = n => n <= 6 ? 1 : n <= 9 ? 2 : Math.max(3, Math.floor(n / 4)); // about one in four once the room is big
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const BOTS = ['টুনি', 'মন্টু', 'পল্টু', 'ঝুমু', 'বল্টু', 'মিনু', 'গাবলু', 'চুমকি', 'রতন', 'শেফালি', 'কালু', 'পুতুল'];
   const GIRLS = new Set(['টুনি', 'ঝুমু', 'মিনু', 'চুমকি', 'শেফালি', 'পুতুল']);
@@ -107,7 +107,6 @@
   }
   function addPlayer(r, name, bot, g) {
     if (r.phase !== 'lobby') fail('খেলা চলছে। শেষ হলে আবার চেষ্টা করুন');
-    if (r.players.length >= MAX) fail('রুম ভরে গেছে, সর্বোচ্চ ১২ জন');
     name = clean(name, 16) || fail('আগে নাম লিখুন');
     if (r.players.some(p => p.name === name)) fail('এই নাম নেওয়া হয়ে গেছে, অন্য নাম দিন');
     const p = { id: 'p' + (++r.pid), token: crypto.randomUUID(), name, bot: !!bot, alive: true, role: null, seen: Date.now(), lastMsg: 0, x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, path: [], work: 0, steals: 0, pts: 0, tc: 0, g: g === 'f' ? 'f' : g === 'm' ? 'm' : rnd(2) ? 'f' : 'm' };
@@ -314,8 +313,6 @@
     for (const r of rooms.values()) {
       const dt = Math.min(300, now - (r.last || now)); r.last = now;
       if (now - r.touched > 3600e3) { rooms.delete(r.code); continue; }
-      const h = r.players.find(p => p.id === r.host);
-      if (!h || now - h.seen > 45000) { const n = r.players.find(p => !p.bot && now - p.seen < 10000); if (n) r.host = n.id; }
       if (r.phase === 'lobby' || r.phase === 'end') continue;
       if (r.phase === 'roam') { roam(r, now, dt); continue; }
       bots(r, now);
@@ -400,10 +397,14 @@
     }
     else if (type === 'start') { host(); inLobby(); begin(r, now); }
     else if (type === 'again') { host(); if (r.phase === 'end') { r.phase = 'lobby'; r.msgs = []; r.players = r.players.filter(q => q.bot || now - q.seen < 60000); r.players.forEach(q => { q.alive = true; q.role = null; }); } }
-    else if (type === 'bot') { host(); inLobby(); { const nm = shuffle(BOTS.filter(b => !r.players.some(q => q.name === b)))[0]; addPlayer(r, nm, true, GIRLS.has(nm) ? 'f' : 'm'); } }
+    else if (type === 'bot') { host(); inLobby(); { const nm = shuffle(BOTS.filter(b => !r.players.some(q => q.name === b)))[0] || fail('আর বট নেই'); addPlayer(r, nm, true, GIRLS.has(nm) ? 'f' : 'm'); } }
     else if (type === 'kick') { host(); inLobby(); if (v !== p.id) r.players = r.players.filter(q => q.id !== v); }
     else if (type === 'set') { host(); inLobby(); if (v && Number.isInteger(v.adj)) r.adj = Math.max(-9, Math.min(15, v.adj)); if (v && Number.isInteger(v.mins)) r.mins = Math.max(1, Math.min(8, v.mins)); }
-    else if (type === 'leave') { if (r.phase === 'lobby') r.players = r.players.filter(q => q !== p); else p.seen = 0; }
+    else if (type === 'leave') {
+      if (r.phase === 'lobby') r.players = r.players.filter(q => q !== p); else p.seen = 0;
+      // Only the room's creator runs the room. The job passes on only if the creator leaves on purpose.
+      if (r.host === p.id) { const n = r.players.find(q => q !== p && !q.bot && now - q.seen < 15000); if (n) { r.host = n.id; say(r, null, `রুমের মালিক চলে গেছে। এখন রুমের মালিক ${n.name}`); } }
+    }
   }
   const rd = v => Math.round(v);
   // Only what this one player is allowed to know leaves here: others' positions only within sight.
@@ -414,7 +415,7 @@
     return {
       code: r.code, phase: r.phase, round: r.round, left: Math.max(0, r.until - now), host: r.host, mins: r.mins, adj: r.adj,
       town: lob ? startFor(r) : Math.floor(Math.max(0, r.town - (roam ? r.pend || 0 : 0)) + 1e-9), start: lob ? startFor(r) : r.start, goal: lob ? startFor(r) + 15 : r.goal, roamLeft: Math.max(0, r.roamLeft || 0), meetOk: Math.max(0, (r.meetOk || 0) - now),
-      corrupt: corruptFor(n), min: MIN, max: MAX, winner: fin ? r.winner : null, why: fin ? r.why : null, result: r.phase === 'result' ? r.result : null, log: r.log,
+      corrupt: corruptFor(n), min: MIN, maxBots: BOTS.length, winner: fin ? r.winner : null, why: fin ? r.why : null, result: r.phase === 'result' ? r.result : null, log: r.log,
       meet: !lob && !roam && !fin ? r.meet : null,
       me: {
         id: me.id, role: me.role, alive: me.alive, vote: me.vote, ready: me.ready, work: me.work, steals: me.steals, pts: me.pts || 0,

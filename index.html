@@ -83,7 +83,8 @@ details{border-top:2px solid var(--line);padding-top:10px}summary{font-weight:60
   <div class="step">শহরের শুরু <span><button data-adj="-1" aria-label="কমান">−</button><b id="st"></b><button data-adj="1" aria-label="বাড়ান">+</button></span></div>
   <div class="step">তর্কের সময় (মিনিট) <span><button data-min="-1" aria-label="কমান">−</button><b id="mn"></b><button data-min="1" aria-label="বাড়ান">+</button></span></div>
   <div class="row"><button id="addbot" class="grow">বট যোগ করুন</button><button id="start" class="main grow">খেলা শুরু</button></div>
- </div><p id="waithost">রুমের মালিক খেলা শুরু করলে আপনার ভূমিকা দেখাবে।</p>
+ </div><p id="waithost">শুধু রুমের মালিক খেলা শুরু করতে পারবেন। শুরু হলে আপনার ভূমিকা দেখাবে।</p>
+ <button data-leave>রুম ছেড়ে যান</button>
  <details><summary>নিয়ম</summary><ul>
  <li>সবাই শহরে ঘুরে বেড়ায়। যেখানে ট্যাপ করবেন, সেখানে হেঁটে যাবেন। আপনি শুধু আশেপাশের অল্প জায়গা দেখতে পান।</li>
  <li>সৎরা নিজের কাজ (বাতি ঠিক করা, ময়লা পরিষ্কার…) করে শহরের পয়েন্ট বাড়ায়, আর প্রতি কাজে নিজে ১ পয়েন্ট পায়। কাজের পয়েন্ট শহরের হিসাবে কিছুক্ষণ পরপর একসাথে যোগ হয়। লক্ষ্যে পৌঁছালে সৎরা জেতে।</li>
@@ -202,7 +203,7 @@ details{border-top:2px solid var(--line);padding-top:10px}summary{font-weight:60
 @keyframes exc{0%,3%{opacity:0}6%,17%{opacity:1}20%,100%{opacity:0}}
 </style>
 <section id="s-result" hidden><h2 id="rtitle" style="font-size:30px"></h2><p id="rtext"></p><ul id="tally"></ul><ul class="who" id="resWho"></ul></section>
-<section id="s-end" hidden><h2 id="etitle" style="font-size:32px"></h2><p id="etext"></p><h2 style="font-size:20px">পয়েন্টের ক্রম</h2><ul class="who" id="endWho"></ul><div id="dhanda"></div><div id="mood"></div><h2 style="font-size:20px">মিটিংগুলো</h2><ul id="elog"></ul><button id="again" class="main">আবার খেলুন</button></section>
+<section id="s-end" hidden><h2 id="etitle" style="font-size:32px"></h2><p id="etext"></p><h2 style="font-size:20px">পয়েন্টের ক্রম</h2><ul class="who" id="endWho"></ul><div id="dhanda"></div><div id="mood"></div><h2 style="font-size:20px">মিটিংগুলো</h2><ul id="elog"></ul><p id="againnote">রুমের মালিক চাইলে এই রুমেই সবাইকে নিয়ে আবার খেলা শুরু করবেন।</p><div class="row"><button id="again" class="main grow">আবার খেলুন</button><button data-leave class="grow">নতুন নামে নতুন খেলা</button></div></section>
 
 <style>
 #chat{flex:1 0 auto;display:flex;flex-direction:column;border-top:2px solid var(--line);min-height:190px}
@@ -286,7 +287,7 @@ const ACC=[a=>`<path d="M14 16q10-12 20 0z" fill="${a}" ${L} stroke-width="2" st
 const MASK='<path d="M10.5 21q13.5-6 27 0l-1 7.5q-6.5 2-12.5-1-6 3-12.5 1z" fill="#13292c"/><circle cx="18.5" cy="24.5" r="2.3" fill="#fff"/><circle cx="29.5" cy="24.5" r="2.3" fill="#fff"/><circle cx="19" cy="25" r="1.1" fill="#13292c"/><circle cx="30" cy="25" r="1.1" fill="#13292c"/>';
 const genderOf=id=>{const p=S&&S.players&&S.players.find(q=>q.id===id);return p&&p.g==='f'?'f':'m'};
 const BOY=[0,1,5,6,7,9,11,4,2],GIRL=[3,8,10,5,9,7],HAIR=['#3b2418','#1d1a1a','#6b3a1e'];
-function face(id,mask,g){g=g||genderOf(id);const i=(parseInt(id.slice(1))||1)-1,c=COL[i%12],d=mix(c,'#13292c',.3),a=COL[(i+5)%12],dl=(i*.83%3).toFixed(2),o=[-.8,0,.8][i%3],f=g==='f',hc=HAIR[i%3],acc=f?GIRL[i%GIRL.length]:BOY[(i*5)%BOY.length];
+function face(id,mask,g){g=g||genderOf(id);const i=(parseInt(id.slice(1))||1)-1,k=Math.floor(i/12)%4,c=k?mix(COL[i%12],k%2?'#fffdf7':'#13292c',k>2?.55:.3):COL[i%12],d=mix(c,'#13292c',.3),a=COL[(i+5)%12],dl=(i*.83%3).toFixed(2),o=[-.8,0,.8][i%3],f=g==='f',hc=HAIR[i%3],acc=f?GIRL[i%GIRL.length]:BOY[(i*5)%BOY.length];
  // girls: long hair behind, fringe and lashes; boys: short hair
  const back=f?`<path d="M8 34C5 16 13 7 24 7s19 9 16 27c1 5 1 8-1 10h-5V24H14v20H9c-2-2-2-5-1-10z" fill="${hc}" ${L} stroke-width="2" stroke-linejoin="round"/>`:'',
   top=f?`<path d="M11.5 21q1-11 12.5-11t12.5 11q-3-5-8-6-1 3-5 4 1-2 0-4-7 1-12 6z" fill="${hc}"/><path d="M14 21.6l-2.2-1.8M15.4 20.7l-1.2-2.2M34 21.6l2.2-1.8M32.6 20.7l1.2-2.2" ${L} stroke-width="1.4" stroke-linecap="round"/>`
@@ -375,7 +376,7 @@ function take(s){
  if(ph==='lobby'){const n=s.players.length;$('showcode').textContent=s.code;$('invite').hidden=LOCAL;
   $('count').textContent=`${bn(n)} জন, দুর্নীতিবাজ থাকবে ${bn(s.corrupt)} জন`;const played=s.players.some(p=>p.tc),fresh=s.players.filter(p=>!p.tc);$('turns').textContent=!played?'পালা করে খেলুন: যে কম বার চোর হয়েছে, পরের খেলায় তার চোর হওয়ার পালা। কয়েক খেলায় সবাই অন্তত একবার চোর হবে।':fresh.length?'এখনো চোর হয়নি: '+fresh.map(p=>p.name).join(', '):'সবাই অন্তত একবার চোর হয়েছে! নতুন পালা শুরু।';
   put('lobbyWho',s.players.map(p=>person(p,p.id===s.host?'রুমের মালিক':p.bot?'বট':p.online?'':'সংযোগ নেই','',host&&p.id!==m.id?`<button class="x" data-kick="${p.id}" aria-label="সরান">×</button>`:'')).join(''));
-  $('hostbox').style.display=host?'grid':'none';$('waithost').hidden=host;$('st').textContent=bn(s.town);$('mn').textContent=bn(s.mins);$('addbot').disabled=n>=s.max;$('start').disabled=n<s.min;$('start').textContent=n<s.min?`আরও ${bn(s.min-n)} জন লাগবে`:'খেলা শুরু'}
+  $('hostbox').style.display=host?'grid':'none';$('waithost').hidden=host;$('st').textContent=bn(s.town);$('mn').textContent=bn(s.mins);$('addbot').disabled=s.players.filter(p=>p.bot).length>=s.maxBots;$('start').disabled=n<s.min;$('start').textContent=n<s.min?`আরও ${bn(s.min-n)} জন লাগবে`:'খেলা শুরু'}
  if(ph==='vote'){$('vtitle').textContent=!m.alive?'ভোট চলছে':m.vote?'ভোট দিয়েছেন, চাইলে বদলান':'কে দুর্নীতিবাজ হতে পারে?';
   put('voteWho',s.players.filter(p=>p.alive&&p.id!==m.id).map(p=>`<button data-vote="${p.id}" ${m.alive?'':'disabled'} class="${m.vote===p.id?'on':''}">${face(p.id)}<span>${esc(p.name)}${p.done?'<small>ভোট দিয়েছে</small>':''}</span></button>`).join(''));
   $('skip').disabled=!m.alive;$('skip').className=m.vote==='skip'?'main':''}
@@ -391,7 +392,7 @@ function take(s){
   put('endWho',rk.map(p=>person({...p,name:`${bn(pos(p))}. ${p.name}${dh(p)?' (ধান্দাবাজ)':''}`},`${ROLE[p.role]} · ${bn(p.pts)} পয়েন্ট (${[['কাজ',p.work],['চুরি',p.steals],['টিকে থাকা',p.bon&&p.bon.surv/2],['ফাঁসানো',p.bon&&p.bon.frame/3],['নাশকতা',p.bon&&p.bon.sabo],['বাতি ঠিক',p.bon&&p.bon.fix]].filter(([k,n],i)=>i<2||n).map(([k,n])=>k+' '+bn(n||0)).join(', ')})`,pos(p)===1?'top':'')).join(''));
   const D=s.players.filter(dh);put('dhanda',D.length?`<div class="dh"><b>ধান্দাবাজ কারা?</b><p>যারা সৎ দলের হয়েও নিজের পয়েন্টের লোভে শহর থেকে চুরি করেছে। প্রতি চুরিতে শহর ২ পয়েন্ট হারিয়েছে।</p><ul>${D.map(p=>`<li><b>${esc(p.name)}</b>: সৎ হয়েও ${bn(p.steals)} বার চুরি করেছে, শহরের ${bn(p.steals*2)} পয়েন্ট কমিয়েছে।</li>`).join('')}</ul></div>`:'');
   put('mood',mood(s));
-  put('elog',s.log.length?s.log.map(l=>`<li>মিটিং ${bn(l.round)}: ${esc(l.by)} ${l.reason==='bell'?'ঘণ্টা বাজিয়েছে':l.reason==='loot'?'লুট খুঁজে পেয়েছে':'রিপোর্ট করেছে'} · ${l.out?esc(l.out)+' বের ('+ROLE[l.role]+')':'কেউ বের হয়নি'} · শহর ${bn(Math.floor(l.town))}</li>`).join(''):'<li>কোনো মিটিং হয়নি</li>');$('again').hidden=!host}
+  put('elog',s.log.length?s.log.map(l=>`<li>মিটিং ${bn(l.round)}: ${esc(l.by)} ${l.reason==='bell'?'ঘণ্টা বাজিয়েছে':l.reason==='loot'?'লুট খুঁজে পেয়েছে':'রিপোর্ট করেছে'} · ${l.out?esc(l.out)+' বের ('+ROLE[l.role]+')':'কেউ বের হয়নি'} · শহর ${bn(Math.floor(l.town))}</li>`).join(''):'<li>কোনো মিটিং হয়নি</li>');$('again').hidden=!host;$('againnote').hidden=host}
  const chat=$('chat'),talk=ph==='chat'||ph==='end'||(ph==='lobby'&&!LOCAL);chat.hidden=!talk;chat.className=ph==='chat'?'full':'';
  $('news').hidden=ph!=='chat';if(ph==='chat'){$('ntext').textContent=meetText(s);if(s.meet)put('nface',face(s.meet.by));const a=s.players.filter(p=>p.alive&&!p.bot);$('ready').hidden=!m.alive;$('ready').className=m.ready?'on':'';$('ready').textContent=`ভোটে যাই ${bn(a.filter(p=>p.done).length)}/${bn(a.length)}`}
  const mute=ph==='chat'&&!m.alive;$('msg').disabled=mute;$('msg').placeholder=mute?'ভূতেরা কথা বলতে পারে না':'কিছু লিখুন';
@@ -583,6 +584,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-
 $('create').onclick=()=>enter({op:'create'});$('join').onclick=()=>{const code=$('code').value.trim().toUpperCase();code?enter({op:'join',code}):err('রুমের কোড লিখুন')};
 $('copy').onclick=async()=>{const u=location.origin+'/?r='+S.code;try{await navigator.clipboard.writeText(u);$('copy').textContent='কপি হয়েছে'}catch{err(u)}setTimeout(()=>$('copy').textContent='লিংক কপি করুন',2000)};
 $('rvok').onclick=()=>$('reveal').hidden=true;$('snd').onclick=()=>{muted=!muted;store.set('chor-mute',muted?'1':null);sndLabel();if(!muted){ac();sfx('pop')}};sndLabel();$('skip').onclick=()=>act('vote','skip');$('ready').onclick=()=>act('ready',!S.me.ready);
+async function leave(){const old=me;if(!old)return;try{await api({op:'act',...old,type:'leave',since})}catch{}if(me!==old)return;quit();history.replaceState(0,'',location.pathname);$('code').value='';$('name').value='';$('name').focus()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-leave]'))leave()});
 $('start').onclick=()=>act('start');$('again').onclick=()=>act('again');$('addbot').onclick=()=>act('bot');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;const d=b.dataset;if(d.vote)act('vote',d.vote);if(d.kick)act('kick',d.kick);if(d.adj)act('set',{adj:S.adj+ +d.adj});if(d.min)act('set',{mins:S.mins+ +d.min})});
 $('say').onsubmit=e=>{e.preventDefault();const v=$('msg').value.trim();if(v){$('msg').value='';act('say',v)}$('msg').focus()};
