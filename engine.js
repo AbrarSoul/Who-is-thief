@@ -157,9 +157,14 @@
     if (cancel || w.no) { r.wait = r.wait.filter(x => x !== w); if (w.no) fail('রুমের মালিক এখন ঢুকতে দেননি', 1); return { gone: true }; }
     w.seen = Date.now(); return { wait: true, phase: r.phase };
   }
-  // Someone the owner let in while a game is on joins the honest side, standing in the town square
+  // Someone the owner let in while a game is on gets a role by chance, with the same odds as everyone else
+  // (about a third Durnitibaj). Nobody is told which, not even the owner.
   function enlist(r, p, now) {
-    Object.assign(p, { role: 'honest', alive: true, work: 0, steals: 0, pts: 0, bells: 1, stealCd: now + T.first, holeCd: 0, bon: { surv: 0, frame: 0, sabo: 0, fix: 0 }, vote: null, ready: false, act: null, under: null, exitAt: 0, wit: null, mem: null, b: {}, path: [], vx: 0, vy: 0, at: now + 3000, talk: now + 5000 });
+    const L = r.players.filter(q => q !== p && q.alive), bad = L.filter(q => q.role === 'corrupt').length, n = r.players.length;
+    const thief = 2 * (bad + 1) < L.length + 1 && rnd(n) < corruptFor(n); // never so many that the Durnitibaj win on the spot
+    if (thief) p.tc = (p.tc || 0) + 1;
+    r.late = true;
+    Object.assign(p, { role: thief ? 'corrupt' : 'honest', alive: true, work: 0, steals: 0, pts: 0, bells: 1, stealCd: now + T.first, holeCd: 0, bon: { surv: 0, frame: 0, sabo: 0, fix: 0 }, vote: null, ready: false, act: null, under: null, exitAt: 0, wit: null, mem: null, b: {}, path: [], vx: 0, vy: 0, at: now + 3000, talk: now + 5000 });
     const q = center(nearestFree(cellOf(SPAWN.x + rnd(80) - 40, SPAWN.y + rnd(40) - 20))); p.x = q.x; p.y = q.y; p.task = pickTask(r, p);
   }
   const startFor = r => Math.max(8, Math.min(30, 20 + r.adj));
@@ -196,7 +201,7 @@
     r.stat = { votes: {}, meets: [], near: {}, names: {} }; r.pend = r.pendLoss = 0; r.flushAt = now + 15000; r.saboOk = now + 30000;
     r.players.forEach(p => { p.bon = { surv: 0, frame: 0, sabo: 0, fix: 0 }; });
     r.start = r.town = startFor(r); r.gain = TUNE.gain * (1 + corruptFor(n)) / (n - corruptFor(n)); r.goal = r.start + 15; r.round = 0; r.roamLeft = T.game;
-    r.log = []; r.winner = r.result = null; r.msgs = []; r.last = now;
+    r.log = []; r.winner = r.result = null; r.msgs = []; r.last = now; r.late = false;
     startRoam(r, now);
   }
   function end(r, winner, why, now) { r.winner = winner; r.why = why; go(r, 'end', now); }
@@ -221,7 +226,8 @@
     r.stat.meets.push(mv);
     r.result = { votes: living(r).map(p => ({ by: p.id, for: p.vote || null })), why: out ? null : !top[0] || skip > top[0][1] ? 'skip' : 'tie', out: out && out.id, role: out && out.role };
     if (out) { out.alive = false; if (out.role === 'honest') r.town = Math.max(0, r.town - MISS); }
-    r.result.left = living(r).filter(p => p.role === 'corrupt').length;
+    const left = living(r).filter(p => p.role === 'corrupt').length;
+    r.result.left = r.late && left ? null : left;
     // Thieves who got through the meeting +2; thieves who voted an honest person out +3
     living(r).forEach(p => { if (p.role === 'corrupt') { p.pts += 2; p.bon.surv += 2; } });
     if (out && out.role === 'honest') r.result.votes.forEach(v => { const q = r.players.find(x => x.id === v.by); if (q && q.role === 'corrupt' && v.for === out.id) { q.pts += 3; q.bon.frame += 3; } });
@@ -460,7 +466,7 @@
       say(r, null, q.name + ' খেলায় যোগ দিয়েছে');
     }
     else if (type === 'deny') { host(); const w = r.wait.find(x => x.id === v); if (w) w.no = true; }
-    else if (type === 'stop') { host(); (r.phase !== 'lobby' && r.phase !== 'end') || fail('এখন কোনো খেলা চলছে না'); end(r, null, 'রুমের মালিক খেলা থামিয়ে দিয়েছেন', now); }
+    else if (type === 'stop') { host(); (r.phase !== 'lobby' && r.phase !== 'end') || fail('এখন কোনো খেলা চলছে না'); r.players.forEach(q => { if (q.role === 'corrupt') q.tc = Math.max(0, (q.tc || 0) - 1); }); end(r, null, 'রুমের মালিক খেলা থামিয়ে দিয়েছেন। কেউ জেতেনি, কেউ হারেনি', now); }
     else if (type === 'bot') { host(); inLobby(); { const nm = shuffle(BOTS.filter(b => !r.players.some(q => q.name === b)))[0] || fail('আর বট নেই'); addPlayer(r, nm, true, GIRLS.has(nm) ? 'f' : 'm'); } }
     else if (type === 'kick') { host(); inLobby(); if (v !== p.id) r.players = r.players.filter(q => q.id !== v); }
     else if (type === 'set') { host(); inLobby(); if (v && Number.isInteger(v.adj)) r.adj = Math.max(-9, Math.min(15, v.adj)); if (v && Number.isInteger(v.mins)) r.mins = Math.max(1, Math.min(8, v.mins)); }
@@ -492,7 +498,7 @@
       loot: roam && !blind ? SHOPS.map((s, i) => i).filter(i => r.loot[i] > now && (ghost || dist(SHOPS[i], me) <= mv)) : [],
       dark: roam && !!r.dark, darkLeft: roam && r.dark ? Math.max(0, r.darkUntil - now) : 0, saboLeft: roam ? Math.max(0, (r.saboOk || 0) - now) : 0,
       players: r.players.map(p => ({
-        id: p.id, name: p.name, bot: p.bot, alive: p.alive, online: p.bot || now - p.seen < 15000, tc: p.tc || 0, g: p.g,
+        id: p.id, name: p.name, bot: p.bot, alive: p.alive, online: p.bot || now - p.seen < 15000, tc: lob || fin ? p.tc || 0 : 0, g: p.g,
         done: r.phase === 'vote' ? !!p.vote : r.phase === 'chat' ? !!p.ready : false,
         role: !lob && (fin || !p.alive || (me.role === 'corrupt' && p.role === 'corrupt')) ? p.role : null,
         ...(fin ? { work: p.work, steals: p.steals, pts: p.pts || 0, bon: p.bon } : {})
