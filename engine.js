@@ -89,7 +89,7 @@
   const rnd = n => Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 * n);
   const pick = a => a[rnd(a.length)];
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const corruptFor = n => n <= 6 ? 1 : n <= 9 ? 2 : Math.max(3, Math.floor(n / 4)); // about one in four once the room is big
+  const corruptFor = n => Math.max(1, Math.round(n / 3)); // about a third of the room (30-35% where a whole number allows)
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   const BOTS = ['টুনি', 'মন্টু', 'পল্টু', 'ঝুমু', 'বল্টু', 'মিনু', 'গাবলু', 'চুমকি', 'রতন', 'শেফালি', 'কালু', 'পুতুল'];
   const GIRLS = new Set(['টুনি', 'ঝুমু', 'মিনু', 'চুমকি', 'শেফালি', 'পুতুল']);
