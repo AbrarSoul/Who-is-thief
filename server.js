@@ -13,12 +13,14 @@ const server = http.createServer((req, res) => {
   req.on('end', () => {
     try {
       const b = JSON.parse(raw);
-      if (b.op === 'create') { if (E.rooms.size >= 500) return send(res, 503, { error: 'সার্ভার ভরে গেছে, পরে চেষ্টা করুন' }); return send(res, 200, E.create(b.name, b.g)); }
-      if (b.op === 'join') return send(res, 200, E.join(b.code, b.name, b.g));
+      if (b.op === 'create') { if (E.rooms.size >= 500) return send(res, 503, { error: 'সার্ভার ভরে গেছে, পরে চেষ্টা করুন' }); return send(res, 200, E.create(b.name, b.g, b.dev)); }
+      if (b.op === 'join') return send(res, 200, E.join(b.code, b.name, b.g, b.dev));
+      if (b.op === 'rejoin') return send(res, 200, E.rejoin(b.code, b.pin, b.dev));
+      if (b.op === 'status') return send(res, 200, E.status(b.code, b.token, b.cancel));
       if (b.op === 'act') E.act(b.code, b.token, b.type, b.v);
       if (b.op === 'act' && b.type === 'leave') return send(res, 200, {});
       send(res, 200, E.view(b.code, b.token, Number(b.since) || 0));
-    } catch (e) { if (!e.user && !(e instanceof SyntaxError)) console.error(e); send(res, 400, { error: e.user ? e.message : 'কিছু একটা ভুল হয়েছে' }); }
+    } catch (e) { if (!e.user && !(e instanceof SyntaxError)) console.error(e); send(res, 400, { error: e.user ? e.message : 'কিছু একটা ভুল হয়েছে', gone: !!e.gone }); }
   });
 });
 setInterval(() => E.tick(), 100);

@@ -65,6 +65,7 @@ label{display:grid;gap:4px;font-weight:600}
  <div><b>আপনি কে?</b><div class="gpick" id="gpick" role="radiogroup" aria-label="ছেলে না মেয়ে"><button data-g="m" role="radio" aria-checked="false"><span id="gm"></span>ছেলে</button><button data-g="f" role="radio" aria-checked="false"><span id="gf"></span>মেয়ে</button></div></div>
  <div id="online" class="row"><label class="grow">রুমের কোড<input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="যেমন KTRM"></label><button id="join" class="main" style="align-self:end">রুমে ঢুকুন</button></div>
  <button id="create">নতুন রুম খুলুন</button>
+ <details id="back"><summary>সংযোগ কেটে গিয়েছিল? আইডি দিয়ে খেলায় ফিরুন</summary><div style="display:grid;gap:10px;padding-top:6px"><p>ওপরে রুমের কোড লিখুন, আর খেলার সময় যে ৪ অঙ্কের আইডি দেখেছিলেন সেটা দিন। নাম লাগবে না।</p><div class="row"><label class="grow">আপনার আইডি<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="যেমন ৪৮২১"></label><button id="rejoin" class="main" style="align-self:end">খেলায় ফিরুন</button></div></div></details>
  <p id="localnote" hidden>এটা একা খেলে দেখার ভার্সন, বাকি সবাই বট।</p>
 </section>
 
@@ -76,8 +77,10 @@ label{display:grid;gap:4px;font-weight:600}
 .step{display:flex;align-items:center;gap:10px;justify-content:space-between}.step span{display:flex;align-items:center;gap:8px}.step b{min-width:2.2em;text-align:center;font-size:20px}.step button{width:46px;padding:0}
 details{border-top:2px solid var(--line);padding-top:10px}summary{font-weight:600;min-height:32px;cursor:pointer}details li{padding:3px 0}
 </style>
+<section id="s-wait" hidden><h2 style="font-size:28px">রুমের মালিকের অনুমতির অপেক্ষায়…</h2><p>এই রুমে এখন খেলা চলছে। রুমের মালিক রাজি হলে আপনি সরাসরি খেলায় ঢুকে যাবেন। এই পেজটা খোলা রাখুন।</p><button data-leave>বাদ দিন</button></section>
 <section id="s-lobby" hidden>
  <div class="row" id="invite"><div class="grow">রুমের কোড<div class="big" id="showcode" style="font-size:40px;letter-spacing:.08em"></div></div><button id="copy" class="main">লিংক কপি করুন</button></div>
+ <p class="pin">আপনার আইডি <b class="mypin"></b> · সংযোগ কেটে গেলে রুমের কোড আর এই আইডি দিয়ে আবার ঢুকতে পারবেন</p>
  <h2 id="count" style="font-size:22px"></h2><p id="turns"></p><ul class="who" id="lobbyWho"></ul>
  <div id="hostbox" style="display:grid;gap:10px">
   <div class="step">শহরের শুরু <span><button data-adj="-1" aria-label="কমান">−</button><b id="st"></b><button data-adj="1" aria-label="বাড়ান">+</button></span></div>
@@ -104,7 +107,7 @@ details{border-top:2px solid var(--line);padding-top:10px}summary{font-weight:60
 <style>
 #role{align-items:center}
 .gpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.gpick button{display:grid;justify-items:center;gap:2px;padding:8px;font-size:18px}.gpick button[aria-checked=true]{background:var(--sun);outline:3px solid var(--pink);outline-offset:2px}.gpick svg{width:70px;height:70px}
-.who .top{border-color:var(--ink);background:#ffe9a8}.dh{background:#fff1d6;border:2px solid #f47b2a;border-radius:10px;padding:10px 12px}#snd{min-height:34px;padding:2px 10px;font-size:13px;background:transparent;color:#fff;border-color:#fff;box-shadow:none}
+.who .top{border-color:var(--ink);background:#ffe9a8}.dh{background:#fff1d6;border:2px solid #f47b2a;border-radius:10px;padding:10px 12px}#snd{min-height:34px;padding:2px 10px;font-size:13px;background:transparent;color:#fff;border-color:#fff;box-shadow:none}#stop{min-height:34px;padding:2px 10px;font-size:13px;border-color:#fff;box-shadow:none}
 #nface svg{width:40px;height:40px;display:block}#news{justify-content:flex-start}#news button{margin-inline-start:auto}
 #flash .fl1{display:flex;align-items:flex-end;gap:6px}#flash .ch{width:120px;height:120px;animation:none}#flash{animation-duration:2.8s}
 #mood{display:grid;gap:18px;border-top:2px solid var(--line);padding-top:14px}#mood h3{margin:0 0 4px;font:800 20px/1.2 "Baloo Da 2","Hind Siliguri",sans-serif}#mood p.k{margin:0 0 6px;font-size:14px;color:#4a5a5d}
@@ -112,7 +115,7 @@ details{border-top:2px solid var(--line);padding-top:10px}summary{font-weight:60
 #mood .chips{display:flex;flex-wrap:wrap;gap:4px}#mood .chips span{background:#ffe1e6;border:1.5px solid var(--red);border-radius:999px;padding:0 9px;font-size:14px}
 #mood .bar{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0}#mood .bar i{height:16px;border:2px solid var(--ink);border-radius:4px;background:var(--red)}#mood .bar.g i{background:#14a3a8}#mood .bar b{overflow-wrap:anywhere}
 </style>
-<div id="role" hidden><b id="rname"></b><span id="rinfo"></span><button id="snd" aria-label="শব্দ চালু বা বন্ধ"></button></div>
+<div id="role" hidden><b id="rname"></b><span id="rinfo"></span><span class="row" style="gap:8px"><button id="stop" class="bad" hidden>খেলা শেষ করুন</button><button id="snd" aria-label="শব্দ চালু বা বন্ধ"></button></span></div>
 <style>
 #app.roam #sky{display:none}
 #s-play{flex:1;min-height:0;padding:0!important;position:relative;overflow:hidden;background:#0c1530;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -213,10 +216,13 @@ details{border-top:2px solid var(--line);padding-top:10px}summary{font-weight:60
 #msgs li{display:flex;gap:8px;max-width:88%}#msgs svg{width:36px;height:36px;flex:none}#msgs div{background:#e3f1ee;border-radius:4px 12px 12px;padding:4px 12px;overflow-wrap:anywhere}#msgs small{display:block;font-size:13px;font-weight:600}
 #msgs .mine{align-self:flex-end}#msgs .mine div{background:var(--sun);border-radius:12px 4px 12px 12px}#msgs .sys{align-self:center;text-align:center;font-weight:600;font-size:15px;color:var(--red)}
 #say{display:flex;gap:8px;padding:10px 16px max(10px,env(safe-area-inset-bottom))}#say input{flex:1}
+#reqs{position:fixed;top:8px;left:8px;right:8px;margin:auto;max-width:460px;z-index:6;display:grid;gap:8px}
+#reqs div{background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 var(--ink);padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#reqs b{flex:1 1 140px;overflow-wrap:anywhere}#reqs button{min-height:40px;padding:4px 14px}
+.pin b{font:800 24px/1.2 "Baloo Da 2",sans-serif;letter-spacing:.08em}
 #err{position:fixed;left:16px;right:16px;bottom:80px;margin:auto;max-width:420px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 16px;text-align:center}
 </style>
 <div id="chat" hidden><div id="news"><span id="nface"></span><b id="ntext"></b><button id="ready"></button></div><ul id="msgs" aria-live="polite"></ul><form id="say"><input id="msg" maxlength="200" autocomplete="off" aria-label="মেসেজ"><button class="main">পাঠান</button></form></div>
-</main></div><div id="err" role="alert" hidden></div><div id="conf" aria-hidden="true"></div><div id="reveal" hidden><div id="rv" class="rv"><div id="rvc"></div><p>আপনার গোপন ভূমিকা</p><h2 id="rvn"></h2><p id="rvt"></p><button id="rvok" class="main">বুঝেছি</button></div></div>
+</main></div><div id="reqs" hidden></div><div id="err" role="alert" hidden></div><div id="conf" aria-hidden="true"></div><div id="reveal" hidden><div id="rv" class="rv"><div id="rvc"></div><p>আপনার গোপন ভূমিকা</p><h2 id="rvn"></h2><p id="rvt"></p><p class="pin">আপনার আইডি <b class="mypin"></b><br><small>মনে রাখুন। সংযোগ কেটে গেলে রুমের কোড আর এই আইডি দিয়ে আবার খেলায় ফিরতে পারবেন।</small></p><button id="rvok" class="main">বুঝেছি</button></div></div>
 <script>
 {
 const $=i=>document.getElementById(i),bn=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -224,23 +230,39 @@ const LOCAL=!window.ONLINE,ROLE={honest:'সৎ',corrupt:'দুর্নীত�
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
 let me=null,S=null,since=0,busy=false,deadline=0,misses=0,errT,cache={},roomKey='';
 
-async function api(b){
- if(LOCAL){const E=window.Engine;if(b.op==='create')return E.create(b.name,b.g);if(b.op==='act')E.act(b.code,b.token,b.type,b.v);return JSON.parse(JSON.stringify(E.view(b.code,b.token,b.since||0)))}
- const r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
- const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error),{user:true});return j}
+const DEV=store.get('chor-dev')||Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');store.set('chor-dev',DEV);
+let pollCtl=null;
+async function api(b,ms=8000){
+ if(LOCAL){const E=window.Engine;if(b.op==='create')return E.create(b.name,b.g);if(b.op==='status')return{ok:true};if(b.op==='act')E.act(b.code,b.token,b.type,b.v);return JSON.parse(JSON.stringify(E.view(b.code,b.token,b.since||0)))}
+ // A request that hangs (weak signal, phone was asleep) is dropped after a few seconds so the next one can go out
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);if(b.op==='view'||b.op==='status')pollCtl=ctl;
+ try{const r=await fetch('/api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,dev:DEV}),signal:ctl.signal});
+  const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error),{user:true,gone:!!j.gone});return j}
+ finally{clearTimeout(t);if(pollCtl===ctl)pollCtl=null}}
 function err(t){$('err').textContent=t;$('err').hidden=false;clearTimeout(errT);errT=setTimeout(()=>$('err').hidden=true,3500)}
 const fix=e=>e.user?e.message:'সংযোগ পাওয়া যাচ্ছে না, আবার চেষ্টা হচ্ছে';
 async function act(type,v){if(type==='vote')sfx('click');try{take(await api({op:'act',...me,type,v,since}))}catch(e){err(fix(e))}}
-async function enter(b){const name=$('name').value.trim();if(!name){err('আগে নাম লিখুন');$('name').focus();return}if(!G){err('আগে বাছুন: ছেলে না মেয়ে');return}b={...b,g:G};
- try{me=await api({...b,name});store.set('chor-name',name);if(!LOCAL){store.set('chor-me',JSON.stringify(me));history.replaceState(0,'','?r='+me.code)}
- if(LOCAL){window.Engine.act(me.code,me.token,'set',{mins:2});for(let i=0;i<7;i++)window.Engine.act(me.code,me.token,'bot')}
- reset();poll()}catch(e){err(fix(e))}}
+let joining=false;
+async function enter(b){if(joining)return;if(b.op!=='rejoin'){const name=$('name').value.trim();if(!name){err('আগে নাম লিখুন');$('name').focus();return}if(!G){err('আগে বাছুন: ছেলে না মেয়ে');return}b={...b,g:G,name}}
+ const btns=['create','join','rejoin'].map($);joining=true;btns.forEach(x=>x.disabled=true);
+ const slow=setTimeout(()=>err('সার্ভার জেগে উঠছে, এক মিনিট পর্যন্ত লাগতে পারে। পেজ বন্ধ করবেন না।'),5000);
+ try{const o=await api(b,70000);me={code:o.code,token:o.token,wait:!!o.wait};if(b.name)store.set('chor-name',b.name);if(!LOCAL){store.set('chor-me',JSON.stringify(me));history.replaceState(0,'','?r='+me.code)}
+  if(LOCAL){window.Engine.act(me.code,me.token,'set',{mins:2});for(let i=0;i<7;i++)window.Engine.act(me.code,me.token,'bot')}
+  clearTimeout(slow);$('err').hidden=true;if(o.back)err(o.back+' হিসেবে আবার রুমে ঢুকেছেন');
+  reset();if(me.wait)show('wait');poll()}
+ catch(e){clearTimeout(slow);err(e.user?e.message:'সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন')}
+ finally{joining=false;btns.forEach(x=>x.disabled=false)}}
 function reset(){since=0;cache={};$('msgs').textContent=''}
-function quit(){me=S=null;store.set('chor-me');reset();show('join');$('chat').hidden=$('role').hidden=$('hud').hidden=true;town(15,15)}
+function quit(){me=S=null;roomKey='';store.set('chor-me');reset();show('join');$('chat').hidden=$('role').hidden=$('hud').hidden=$('reqs').hidden=$('reveal').hidden=true;town(15,15)}
 async function poll(){if(!me||busy)return;busy=true;const who=me;
- try{const s=await api({op:'view',...me,since});misses=0;if(who===me)take(s)}
- catch(e){if(e.user){quit();err(e.message)}else if(++misses===4)err(fix(e))}
- busy=false}
+ try{if(me.wait){const w=await api({op:'status',code:me.code,token:me.token});misses=0;if(who!==me)return;
+   if(w.ok){me={code:me.code,token:me.token};store.set('chor-me',JSON.stringify(me));poll0()}else show('wait')}
+  else{const s=await api({op:'view',...me,since});misses=0;if(who===me)take(s)}}
+ catch(e){if(who!==me);else if(e.gone){quit();err(e.message)}else if(e.user){if(++misses===4)err(e.message)}else if(++misses===4)err(fix(e))}
+ finally{busy=false}}
+// Coming back to the page (phone unlocked, app switched back): drop any stuck request and catch up at once
+const wake=()=>{if(document.hidden||!me)return;if(pollCtl)pollCtl.abort();setTimeout(poll,60)};
+document.addEventListener('visibilitychange',wake);addEventListener('online',wake);addEventListener('pageshow',wake);
 
 // Town picture: every lit window is one point. As points fall the sun sets and night comes.
 const H=[[6,42,64,'#14a3a8','dome'],[53,42,74,'#ffd03b','gable'],[100,44,60,'#fffdf7','flat'],[149,42,84,'#f47b2a','dome'],[196,42,68,'#8fdcd2','gable'],[243,46,76,'#f7a6b9','flat']];
@@ -297,12 +319,12 @@ let rvDone=false,lastTown=null;
 function fx(s,m,ph){
  const pill=$('pts').parentNode;if(lastTown!=null&&s.town!==lastTown&&ph!=='lobby'){pill.className='';void pill.offsetWidth;pill.className=s.town<lastTown?'down':'up'}lastTown=s.town;
  if(ph==='lobby'){rvDone=false;cache.conf=0}
- if(ph!=='lobby'&&ph!=='end'&&m.role&&!rvDone){rvDone=true;if(s.round===0&&ph==='roam'){const mates=s.players.filter(p=>p.role==='corrupt'&&p.id!==m.id).map(p=>p.name);
+ if(ph!=='lobby'&&ph!=='end'&&m.role&&!rvDone){rvDone=true;if(ph==='roam'){const mates=s.players.filter(p=>p.role==='corrupt'&&p.id!==m.id).map(p=>p.name);
   $('rvc').innerHTML=face(m.id,m.role==='corrupt');$('rv').className='rv '+m.role;$('rvn').textContent=ROLE[m.role];
   $('rvt').textContent=m.role==='corrupt'?'আশেপাশে কেউ না থাকলে দোকানে চুরি করুন। ম্যানহোল দিয়ে শহরের এক মাথা থেকে আরেক মাথায় চলে যেতে পারবেন!'+(mates.length?' আপনার সঙ্গী: '+mates.join(', '):''):'শহরে ঘুরে কাজ করুন, শহরের পয়েন্ট বাড়ান। কাউকে চুরি করতে দেখলে রিপোর্ট করুন!';
   $('reveal').hidden=false;$('rvok').focus()}}
  if(ph!=='roam')$('reveal').hidden=true;
- if(ph==='end'&&!cache.conf){cache.conf=1;if(s.winner===m.role){const c=$('conf');c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${COL[i%12]};animation-duration:${(2.4+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.8).toFixed(2)}s"></i>`).join('');setTimeout(()=>c.textContent='',6500)}}}
+ if(ph==='end'&&!cache.conf){cache.conf=1;if(s.winner&&s.winner===m.role){const c=$('conf');c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${COL[i%12]};animation-duration:${(2.4+Math.random()*2).toFixed(2)}s;animation-delay:${(Math.random()*.8).toFixed(2)}s"></i>`).join('');setTimeout(()=>c.textContent='',6500)}}}
 // The kick: boot swings back, strikes, the voted-out player tumbles away. Without motion it rests on the last frame.
 // The kick: an unseen bouncer's hand grabs the voted-out player by the head, lifts them, a boot kicks them out the door, the door slams.
 // Without motion it rests on the last frame: the door shut.
@@ -360,7 +382,7 @@ function cine(o,res){const old=$('cine');if(old)old.remove();const c=document.cr
  const ts=[sfx('whoosh',600+5400*.33),sfx('thud',600+5400*.41),sfx('slam',600+5400*.8),sfx('reveal',7500),sfx(bad?'caught':'sad',8700)];c.querySelector('#cskip').onclick=()=>{ts.forEach(clearTimeout);c.remove()};document.body.append(c);setTimeout(()=>c.remove(),12000)}
 const put=(id,h)=>{if(cache[id]!==h){cache[id]=h;$(id).innerHTML=h}};
 const person=(p,note,cls='',extra='')=>`<li class="${cls}">${face(p.id,p.role==='corrupt'&&(!p.alive||S&&S.phase==='end'))}<span>${esc(p.name)}${note?`<small>${esc(note)}</small>`:''}</span>${extra}</li>`;
-const show=n=>['join','lobby','play','vote','result','end'].forEach(k=>$('s-'+k).hidden=k!==n);
+const show=n=>['join','wait','lobby','play','vote','result','end'].forEach(k=>$('s-'+k).hidden=k!==n);
 
 function take(s){
  const newKey=s.code+(s.phase==='lobby'?'L':'G');if(roomKey!==newKey){roomKey=newKey;if(since){since=0;$('msgs').textContent='';roomKey=newKey;S=null;deadline=0;poll0();return}}
@@ -372,7 +394,10 @@ function take(s){
  $('role').hidden=!play||ph==='end';$('role').className=m.role||'';
  $('rname').textContent=m.alive?'আপনি '+ROLE[m.role]:'আপনি এখন ভূত';
  const mates=s.players.filter(p=>p.role==='corrupt'&&p.id!==m.id);
- $('rinfo').textContent=(m.role==='corrupt'&&mates.length?'সঙ্গী: '+mates.map(p=>p.name).join(', ')+' · ':'')+'পয়েন্ট '+bn(m.pts||0);
+ $('rinfo').textContent=(m.role==='corrupt'&&mates.length?'সঙ্গী: '+mates.map(p=>p.name).join(', ')+' · ':'')+'পয়েন্ট '+bn(m.pts||0)+(m.pin?' · আইডি '+bn(m.pin):'');
+ document.querySelectorAll('.mypin').forEach(e=>e.textContent=bn(m.pin||''));document.querySelectorAll('.pin').forEach(e=>e.hidden=!m.pin||LOCAL);
+ $('stop').hidden=!host||!play||ph==='end';
+ put('reqs',(s.reqs||[]).map(q=>`<div><b>${esc(q.name)} খেলায় ঢুকতে চায়</b><button class="main" data-admit="${q.id}">ঢুকতে দিন</button><button data-deny="${q.id}">না</button></div>`).join(''));$('reqs').hidden=!(s.reqs||[]).length;
  if(ph==='lobby'){const n=s.players.length;$('showcode').textContent=s.code;$('invite').hidden=LOCAL;
   $('count').textContent=`${bn(n)} জন, দুর্নীতিবাজ থাকবে ${bn(s.corrupt)} জন`;const played=s.players.some(p=>p.tc),fresh=s.players.filter(p=>!p.tc);$('turns').textContent=!played?'পালা করে খেলুন: যে কম বার চোর হয়েছে, পরের খেলায় তার চোর হওয়ার পালা। কয়েক খেলায় সবাই অন্তত একবার চোর হবে।':fresh.length?'এখনো চোর হয়নি: '+fresh.map(p=>p.name).join(', '):'সবাই অন্তত একবার চোর হয়েছে! নতুন পালা শুরু।';
   put('lobbyWho',s.players.map(p=>person(p,p.id===s.host?'রুমের মালিক':p.bot?'বট':p.online?'':'সংযোগ নেই','',host&&p.id!==m.id?`<button class="x" data-kick="${p.id}" aria-label="সরান">×</button>`:'')).join(''));
@@ -385,10 +410,10 @@ function take(s){
   $('rtext').textContent=!o?s.result.why==='tie'?'সবচেয়ে বেশি ভোট একাধিক জনের সমান হয়েছে।':'"কাউকে না" সবচেয়ে বেশি ভোট পেয়েছে।':(s.result.role==='honest'?'হায়! আপনারা মানুষ চিনতে ভুল করেন!! সে ছিল সৎ। শহর ৩ পয়েন্ট হারাল।':'দারুণ ধরেছেন! সে ছিল দুর্নীতিবাজ।')+left(s.result);
   const T={};s.result.votes.forEach(v=>v.for&&(T[v.for]=(T[v.for]||0)+1));put('tally',Object.entries(T).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li><b>${k==='skip'?'কাউকে না':esc(P[k].name)}</b><i style="width:${n/s.result.votes.length*100}%"></i>${bn(n)} ভোট</li>`).join(''));
   put('resWho',s.result.votes.map(v=>person(P[v.by],!v.for?'ভোট দেয়নি':v.for==='skip'?'কাউকে না':'ভোট: '+P[v.for].name)).join(''))}
- if(ph==='end'){const win=s.winner===m.role,good=s.players.filter(p=>p.role==='honest'),max=Math.max(0,...good.map(p=>p.work)),best=max>0?good.filter(p=>p.work===max):[];
-  $('etitle').textContent=(s.winner==='honest'?'শহর বেঁচে গেছে!':'শহর ধ্বংস!')+(win?' আপনি জিতেছেন':' আপনি হেরেছেন');
+ if(ph==='end'){const win=!!s.winner&&s.winner===m.role,good=s.players.filter(p=>p.role==='honest'),max=Math.max(0,...good.map(p=>p.work)),best=max>0?good.filter(p=>p.work===max):[];
+  $('etitle').textContent=!s.winner?'খেলা থামানো হয়েছে':!m.role?'খেলা শেষ':(s.winner==='honest'?'শহর বেঁচে গেছে!':'শহর ধ্বংস!')+(win?' আপনি জিতেছেন':' আপনি হেরেছেন');
   const tw=s.players.filter(p=>p.role===s.winner),tm=Math.max(0,...tw.map(p=>p.pts)),top=tm?tw.filter(p=>p.pts===tm):[];$('etext').textContent=(s.why?s.why+'। ':'')+(top.length?'সেরা খেলোয়াড়: '+top.map(p=>p.name).join(', ')+` (${bn(tm)} পয়েন্ট)`:'');
-  const rk=[...s.players].sort((a,b)=>b.pts-a.pts||b.work-a.work),pos=p=>1+rk.filter(q=>q.pts>p.pts).length,dh=p=>p.role==='honest'&&p.steals>0;
+  const rk=s.players.filter(p=>p.role).sort((a,b)=>b.pts-a.pts||b.work-a.work),pos=p=>1+rk.filter(q=>q.pts>p.pts).length,dh=p=>p.role==='honest'&&p.steals>0;
   put('endWho',rk.map(p=>person({...p,name:`${bn(pos(p))}. ${p.name}${dh(p)?' (ধান্দাবাজ)':''}`},`${ROLE[p.role]} · ${bn(p.pts)} পয়েন্ট (${[['কাজ',p.work],['চুরি',p.steals],['টিকে থাকা',p.bon&&p.bon.surv/2],['ফাঁসানো',p.bon&&p.bon.frame/3],['নাশকতা',p.bon&&p.bon.sabo],['বাতি ঠিক',p.bon&&p.bon.fix]].filter(([k,n],i)=>i<2||n).map(([k,n])=>k+' '+bn(n||0)).join(', ')})`,pos(p)===1?'top':'')).join(''));
   const D=s.players.filter(dh);put('dhanda',D.length?`<div class="dh"><b>ধান্দাবাজ কারা?</b><p>যারা সৎ দলের হয়েও নিজের পয়েন্টের লোভে শহর থেকে চুরি করেছে। প্রতি চুরিতে শহর ২ পয়েন্ট হারিয়েছে।</p><ul>${D.map(p=>`<li><b>${esc(p.name)}</b>: সৎ হয়েও ${bn(p.steals)} বার চুরি করেছে, শহরের ${bn(p.steals*2)} পয়েন্ট কমিয়েছে।</li>`).join('')}</ul></div>`:'');
   put('mood',mood(s));
@@ -435,7 +460,7 @@ const SFX={
 function sfx(n,delay=0){if(muted||!SFX[n])return 0;const go=()=>{if(muted||!ac())return;try{SFX[n]()}catch(e){}};return delay?setTimeout(go,delay):(go(),0)}
 function sndLabel(){$('snd').textContent=muted?'শব্দ বন্ধ':'শব্দ চালু'}
 function sounds(p,s){if(!p||p.code!==s.code)return;const a=p.me,b=s.me;
- if(p.phase!==s.phase){if(s.phase==='chat'&&p.phase==='roam')sfx('siren');else if(s.phase==='vote')sfx('pop');else if(s.phase==='end')sfx(s.winner===b.role?'win':'lose');else if(s.phase==='roam'&&s.round===0)sfx('reveal')}
+ if(p.phase!==s.phase){if(s.phase==='chat'&&p.phase==='roam')sfx('siren');else if(s.phase==='vote')sfx('pop');else if(s.phase==='end'){if(s.winner)sfx(s.winner===b.role?'win':'lose')}else if(s.phase==='roam'&&s.round===0)sfx('reveal')}
  if(s.phase==='roam'&&p.phase==='roam'){if(!a.act&&b.act)sfx(b.act.k==='steal'?'sneak':'work');
   if(a.act&&!b.act&&a.act.left>400&&b.steals===a.steals&&b.work===a.work)toast(a.act.k==='steal'?'চুরি মাঝপথে থেমে গেছে, তাই গোনা হয়নি। পুরোটা শেষ না হওয়া পর্যন্ত নড়বেন না।':'কাজ মাঝপথে থেমে গেছে। পুরোটা শেষ না হওয়া পর্যন্ত নড়বেন না।');if(b.work>a.work)sfx('done');if(b.steals>a.steals)sfx('coin');
   if(!p.dark&&s.dark)sfx('dark');if(p.dark&&!s.dark)sfx('light');
@@ -584,16 +609,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-
 $('create').onclick=()=>enter({op:'create'});$('join').onclick=()=>{const code=$('code').value.trim().toUpperCase();code?enter({op:'join',code}):err('রুমের কোড লিখুন')};
 $('copy').onclick=async()=>{const u=location.origin+'/?r='+S.code;try{await navigator.clipboard.writeText(u);$('copy').textContent='কপি হয়েছে'}catch{err(u)}setTimeout(()=>$('copy').textContent='লিংক কপি করুন',2000)};
 $('rvok').onclick=()=>$('reveal').hidden=true;$('snd').onclick=()=>{muted=!muted;store.set('chor-mute',muted?'1':null);sndLabel();if(!muted){ac();sfx('pop')}};sndLabel();$('skip').onclick=()=>act('vote','skip');$('ready').onclick=()=>act('ready',!S.me.ready);
-async function leave(){const old=me;if(!old)return;try{await api({op:'act',...old,type:'leave',since})}catch{}if(me!==old)return;quit();history.replaceState(0,'',location.pathname);$('code').value='';$('name').value='';$('name').focus()}
+async function leave(){const old=me;if(!old)return;try{await api(old.wait?{op:'status',code:old.code,token:old.token,cancel:1}:{op:'act',...old,type:'leave',since})}catch{}if(me!==old)return;quit();history.replaceState(0,'',location.pathname);$('code').value='';$('name').value='';$('name').focus()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-leave]'))leave()});
-$('start').onclick=()=>act('start');$('again').onclick=()=>act('again');$('addbot').onclick=()=>act('bot');
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;const d=b.dataset;if(d.vote)act('vote',d.vote);if(d.kick)act('kick',d.kick);if(d.adj)act('set',{adj:S.adj+ +d.adj});if(d.min)act('set',{mins:S.mins+ +d.min})});
+$('start').onclick=()=>{const off=S.players.filter(p=>!p.bot&&!p.online);if(off.length&&!confirm(off.map(p=>p.name).join(', ')+' এর সংযোগ নেই। তবুও খেলা শুরু করবেন? (চাইলে × চেপে তাদের সরাতে পারেন)'))return;act('start')};
+$('stop').onclick=()=>{if(confirm('খেলা এখনই শেষ করবেন? সবাই ফলাফল দেখবে, তারপর আবার খেলা শুরু করতে পারবেন।'))act('stop')};
+$('rejoin').onclick=()=>{const code=$('code').value.trim().toUpperCase(),pin=$('pin').value.trim();if(!code){err('ওপরে রুমের কোড লিখুন');$('code').focus();return}if(!pin){err('আপনার আইডি লিখুন');$('pin').focus();return}enter({op:'rejoin',code,pin})};$('again').onclick=()=>act('again');$('addbot').onclick=()=>act('bot');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S)return;const d=b.dataset;if(d.vote)act('vote',d.vote);if(d.kick)act('kick',d.kick);if(d.admit)act('admit',d.admit);if(d.deny)act('deny',d.deny);if(d.adj)act('set',{adj:S.adj+ +d.adj});if(d.min)act('set',{mins:S.mins+ +d.min})});
 $('say').onsubmit=e=>{e.preventDefault();const v=$('msg').value.trim();if(v){$('msg').value='';act('say',v)}$('msg').focus()};
 $('name').value=store.get('chor-name')||'';
 let G=store.get('chor-g');$('gm').innerHTML=face('p1',false,'m');$('gf').innerHTML=face('p2',false,'f');
 const gset=g=>{G=g;store.set('chor-g',g);document.querySelectorAll('#gpick button').forEach(b=>b.setAttribute('aria-checked',b.dataset.g===g))};if(G)gset(G);
 document.querySelectorAll('#gpick button').forEach(b=>b.onclick=()=>gset(b.dataset.g));town(15,15);
-if(LOCAL){$('online').hidden=true;$('localnote').hidden=false;$('create').textContent='খেলা শুরু করুন';$('create').className='main';setInterval(()=>window.Engine.tick(),100)}
+if(LOCAL){$('online').hidden=true;$('back').hidden=true;$('localnote').hidden=false;$('create').textContent='খেলা শুরু করুন';$('create').className='main';setInterval(()=>window.Engine.tick(),100)}
 else{const q=new URLSearchParams(location.search).get('r');if(q)$('code').value=q.toUpperCase().slice(0,4);try{const o=JSON.parse(store.get('chor-me'));if(o&&(!q||o.code===q.toUpperCase())){me=o;poll()}}catch{}}
 let lastPoll=0;setInterval(()=>{const iv=S&&S.phase==='roam'?(LOCAL?100:150):1000;if(performance.now()-lastPoll>=iv){lastPoll=performance.now();poll()}},40);setInterval(clock,500);requestAnimationFrame(frame);
 }

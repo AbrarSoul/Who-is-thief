@@ -94,9 +94,14 @@
   const BOTS = ['টুনি', 'মন্টু', 'পল্টু', 'ঝুমু', 'বল্টু', 'মিনু', 'গাবলু', 'চুমকি', 'রতন', 'শেফালি', 'কালু', 'পুতুল'];
   const GIRLS = new Set(['টুনি', 'ঝুমু', 'মিনু', 'চুমকি', 'শেফালি', 'পুতুল']);
   const LINES = ['আমি তো সারাক্ষণ কাজ করছিলাম!', '{x} এত চুপ কেন?', 'আমার সন্দেহ {x}', '{x} মিথ্যা বলছে', 'আমাকে কেন দেখছ সবাই?', 'প্রমাণ কোথায়?', '{x} কে আমি বাজারের দিকে ঘুরঘুর করতে দেখেছি', '{x}, তুমি তখন কোথায় ছিলে?', 'চোর ধরা না পড়লে শহর শেষ!', 'আমি {x} কে বিশ্বাস করি'];
-  const fail = m => { throw Object.assign(new Error(m), { user: true }); };
+  // gone: this phone's seat or room no longer exists, so the page should go back to the start
+  const fail = (m, gone) => { throw Object.assign(new Error(m), { user: true, gone: !!gone }); };
   const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u200b\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, n);
-  const room = c => rooms.get(String(c || '').toUpperCase()) || fail('এই কোডে কোনো রুম নেই');
+  const room = c => rooms.get(String(c || '').toUpperCase()) || fail('এই কোডে কোনো রুম নেই', 1);
+  const seat = (r, token) => r.players.find(p => p.token === token) || fail(r.moved && r.moved.has(token) ? 'আপনার আইডি দিয়ে অন্য ফোন বা ব্রাউজার থেকে খেলায় ঢোকা হয়েছে' : 'আপনি এই রুমে নেই', 1);
+  const digits = s => String(s == null ? '' : s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g, '');
+  function newPin(r) { let pin; do pin = String(1000 + rnd(9000)); while (r.players.some(p => p.pin === pin)); return pin; }
+  const nameFree = (r, name) => !r.players.some(p => p.name === name) && !(r.wait || []).some(w => w.name === name && !w.no);
   const living = r => r.players.filter(p => p.alive);
   const mates = (a, b) => a.role === 'corrupt' && b.role === 'corrupt';
   const visOf = (r, p) => r.dark && p.alive && p.role !== 'corrupt' ? DARKVIS : VIS; // when the lights are out, honest people see less
@@ -105,20 +110,58 @@
     r.msgs.push({ i: ++r.seq, by, text }); if (r.msgs.length > 300) r.msgs.shift();
     if (by && r.stat && r.phase !== 'lobby' && r.phase !== 'end') for (const q of r.players) if (q.id !== by && text.includes(q.name)) { const m = r.stat.names[by] = r.stat.names[by] || {}; m[q.id] = (m[q.id] || 0) + 1; }
   }
-  function addPlayer(r, name, bot, g) {
-    if (r.phase !== 'lobby') fail('খেলা চলছে। শেষ হলে আবার চেষ্টা করুন');
+  function addPlayer(r, name, bot, g, dev, any) {
+    if (!any && r.phase !== 'lobby') fail('খেলা চলছে। শেষ হলে আবার চেষ্টা করুন');
     name = clean(name, 16) || fail('আগে নাম লিখুন');
-    if (r.players.some(p => p.name === name)) fail('এই নাম নেওয়া হয়ে গেছে, অন্য নাম দিন');
-    const p = { id: 'p' + (++r.pid), token: crypto.randomUUID(), name, bot: !!bot, alive: true, role: null, seen: Date.now(), lastMsg: 0, x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, path: [], work: 0, steals: 0, pts: 0, tc: 0, g: g === 'f' ? 'f' : g === 'm' ? 'm' : rnd(2) ? 'f' : 'm' };
+    if (!nameFree(r, name)) fail('এই নাম নেওয়া হয়ে গেছে, অন্য নাম দিন');
+    const p = { id: 'p' + (++r.pid), token: crypto.randomUUID(), name, bot: !!bot, dev: bot ? null : clean(dev, 64) || null, pin: bot ? null : newPin(r), alive: true, role: null, seen: Date.now(), lastMsg: 0, x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, path: [], work: 0, steals: 0, pts: 0, tc: 0, g: g === 'f' ? 'f' : g === 'm' ? 'm' : rnd(2) ? 'f' : 'm' };
     r.players.push(p); return p;
   }
-  function create(name, g) {
+  function create(name, g, dev) {
     let code; do code = Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[rnd(23)]).join(''); while (rooms.has(code));
-    const r = { code, players: [], pid: 0, phase: 'lobby', round: 0, town: 0, start: 0, goal: 35, adj: 0, mins: 2, msgs: [], seq: 0, log: [], until: 0, touched: Date.now() };
-    const p = addPlayer(r, name, false, g === 'f' ? 'f' : 'm'); r.host = p.id; rooms.set(code, r);
+    const r = { code, players: [], pid: 0, phase: 'lobby', round: 0, town: 0, start: 0, goal: 35, adj: 0, mins: 2, msgs: [], seq: 0, log: [], until: 0, touched: Date.now(), wait: [], wid: 0, tries: [], moved: new Set() };
+    const p = addPlayer(r, name, false, g === 'f' ? 'f' : 'm', dev); r.host = p.id; rooms.set(code, r);
     return { code, token: p.token };
   }
-  function join(code, name, g) { const r = room(code), p = addPlayer(r, name, false, g === 'f' ? 'f' : 'm'); say(r, null, p.name + ' রুমে ঢুকেছে'); return { code: r.code, token: p.token }; }
+  function join(code, name, g, dev) {
+    const r = room(code), d = clean(dev, 64), now = Date.now(); g = g === 'f' ? 'f' : 'm';
+    if (d) { // the same phone asking again (its answer got lost, or the page reloaded): give back what it already has
+      const old = r.players.find(p => !p.bot && !p.left && p.dev === d); if (old) { old.seen = now; return { code: r.code, token: old.token, back: old.name }; }
+      const w = r.wait.find(w => w.dev === d && !w.no); if (w) { w.seen = now; return { code: r.code, token: w.token, wait: true }; }
+    }
+    if (r.phase === 'lobby') { const p = addPlayer(r, name, false, g, d); say(r, null, p.name + ' রুমে ঢুকেছে'); return { code: r.code, token: p.token }; }
+    // A game is on: ask the room's owner
+    name = clean(name, 16) || fail('আগে নাম লিখুন');
+    if (!nameFree(r, name)) fail('এই নাম নেওয়া হয়ে গেছে, অন্য নাম দিন');
+    if (r.wait.length >= 30) fail('অনেকে অপেক্ষায় আছে, একটু পরে চেষ্টা করুন');
+    const w = { id: 'w' + (++r.wid), token: crypto.randomUUID(), name, g, dev: d || null, seen: now };
+    r.wait.push(w); return { code: r.code, token: w.token, wait: true };
+  }
+  // Back into the same seat with the short id, from any phone. The old phone loses the seat.
+  function rejoin(code, pin, dev, now = Date.now()) {
+    const r = room(code); r.tries = r.tries.filter(t => now - t < 60000);
+    if (r.tries.length >= 10) fail('অনেকবার ভুল আইডি দেওয়া হয়েছে। এক মিনিট পরে চেষ্টা করুন');
+    pin = digits(pin);
+    const p = pin && r.players.find(q => !q.bot && q.pin === pin);
+    if (!p) { r.tries.push(now); fail('এই রুমে এই আইডির কেউ নেই'); }
+    r.moved.add(p.token); if (r.moved.size > 200) r.moved.delete(r.moved.values().next().value);
+    p.token = crypto.randomUUID(); p.left = false; p.seen = r.touched = now; if (dev) p.dev = clean(dev, 64);
+    say(r, null, p.name + ' আবার খেলায় ফিরে এসেছে');
+    return { code: r.code, token: p.token, back: p.name };
+  }
+  // A phone waiting for the owner's answer asks here
+  function status(code, token, cancel) {
+    const r = room(code);
+    if (r.players.some(p => p.token === token)) return { ok: true };
+    const w = r.wait.find(w => w.token === token) || fail('অনুরোধটা আর নেই', 1);
+    if (cancel || w.no) { r.wait = r.wait.filter(x => x !== w); if (w.no) fail('রুমের মালিক এখন ঢুকতে দেননি', 1); return { gone: true }; }
+    w.seen = Date.now(); return { wait: true, phase: r.phase };
+  }
+  // Someone the owner let in while a game is on joins the honest side, standing in the town square
+  function enlist(r, p, now) {
+    Object.assign(p, { role: 'honest', alive: true, work: 0, steals: 0, pts: 0, bells: 1, stealCd: now + T.first, holeCd: 0, bon: { surv: 0, frame: 0, sabo: 0, fix: 0 }, vote: null, ready: false, act: null, under: null, exitAt: 0, wit: null, mem: null, b: {}, path: [], vx: 0, vy: 0, at: now + 3000, talk: now + 5000 });
+    const q = center(nearestFree(cellOf(SPAWN.x + rnd(80) - 40, SPAWN.y + rnd(40) - 20))); p.x = q.x; p.y = q.y; p.task = pickTask(r, p);
+  }
   const startFor = r => Math.max(8, Math.min(30, 20 + r.adj));
 
   function go(r, phase, now) {
@@ -313,6 +356,7 @@
     for (const r of rooms.values()) {
       const dt = Math.min(300, now - (r.last || now)); r.last = now;
       if (now - r.touched > 3600e3) { rooms.delete(r.code); continue; }
+      if (r.wait.length) r.wait = r.wait.filter(w => now - w.seen < 30000);
       if (r.phase === 'lobby' || r.phase === 'end') continue;
       if (r.phase === 'roam') { roam(r, now, dt); continue; }
       bots(r, now);
@@ -323,7 +367,7 @@
     }
   }
   function act(code, token, type, v, now = Date.now()) {
-    const r = room(code), p = r.players.find(p => p.token === token) || fail('আপনি এই রুমে নেই');
+    const r = room(code), p = seat(r, token);
     const host = () => r.host === p.id || fail('শুধু রুমের মালিক এটা পারেন');
     const inLobby = () => r.phase === 'lobby' || fail('খেলা শুরু হয়ে গেছে');
     const roaming = () => r.phase === 'roam' || fail('এখন এটা করা যাবে না');
@@ -396,12 +440,30 @@
       if (now - p.lastMsg < 500) fail('একটু আস্তে লিখুন'); p.lastMsg = now; say(r, p.id, v);
     }
     else if (type === 'start') { host(); inLobby(); begin(r, now); }
-    else if (type === 'again') { host(); if (r.phase === 'end') { r.phase = 'lobby'; r.msgs = []; r.players = r.players.filter(q => q.bot || now - q.seen < 60000); r.players.forEach(q => { q.alive = true; q.role = null; }); } }
+    else if (type === 'again') {
+      host(); if (r.phase === 'end') {
+        r.phase = 'lobby'; r.msgs = [];
+        // keep people whose phone only dropped for a while; they show as offline and the owner can remove them
+        r.players = r.players.filter(q => q.bot || (!q.left && now - q.seen < 300000)); r.players.forEach(q => { q.alive = true; q.role = null; });
+        const w = r.wait.filter(x => !x.no); r.wait = []; // the lobby is open again: everyone who was waiting comes in
+        for (const x of w) { try { addPlayer(r, x.name, false, x.g, x.dev).token = x.token; } catch (e) {} }
+      }
+    }
+    else if (type === 'admit') {
+      host(); const w = r.wait.find(x => x.id === v && !x.no) || fail('অনুরোধটা আর নেই');
+      r.wait = r.wait.filter(x => x !== w); // first, so the request does not hold its own name
+      let q; try { q = addPlayer(r, w.name, false, w.g, w.dev, true); } catch (e) { r.wait.push(w); throw e; }
+      q.token = w.token;
+      if (r.phase !== 'lobby' && r.phase !== 'end') enlist(r, q, now);
+      say(r, null, q.name + ' খেলায় যোগ দিয়েছে');
+    }
+    else if (type === 'deny') { host(); const w = r.wait.find(x => x.id === v); if (w) w.no = true; }
+    else if (type === 'stop') { host(); (r.phase !== 'lobby' && r.phase !== 'end') || fail('এখন কোনো খেলা চলছে না'); end(r, null, 'রুমের মালিক খেলা থামিয়ে দিয়েছেন', now); }
     else if (type === 'bot') { host(); inLobby(); { const nm = shuffle(BOTS.filter(b => !r.players.some(q => q.name === b)))[0] || fail('আর বট নেই'); addPlayer(r, nm, true, GIRLS.has(nm) ? 'f' : 'm'); } }
     else if (type === 'kick') { host(); inLobby(); if (v !== p.id) r.players = r.players.filter(q => q.id !== v); }
     else if (type === 'set') { host(); inLobby(); if (v && Number.isInteger(v.adj)) r.adj = Math.max(-9, Math.min(15, v.adj)); if (v && Number.isInteger(v.mins)) r.mins = Math.max(1, Math.min(8, v.mins)); }
     else if (type === 'leave') {
-      if (r.phase === 'lobby') r.players = r.players.filter(q => q !== p); else p.seen = 0;
+      if (r.phase === 'lobby') r.players = r.players.filter(q => q !== p); else { p.seen = 0; p.left = true; }
       // Only the room's creator runs the room. The job passes on only if the creator leaves on purpose.
       if (r.host === p.id) { const n = r.players.find(q => q !== p && !q.bot && now - q.seen < 15000); if (n) { r.host = n.id; say(r, null, `রুমের মালিক চলে গেছে। এখন রুমের মালিক ${n.name}`); } }
     }
@@ -409,7 +471,7 @@
   const rd = v => Math.round(v);
   // Only what this one player is allowed to know leaves here: others' positions only within sight.
   function view(code, token, since = 0, now = Date.now()) {
-    const r = room(code), me = r.players.find(p => p.token === token) || fail('আপনি এই রুমে নেই');
+    const r = room(code), me = seat(r, token);
     me.seen = r.touched = now; const fin = r.phase === 'end', lob = r.phase === 'lobby', n = r.players.length, ghost = !me.alive, roam = r.phase === 'roam';
     const blind = roam && me.alive && me.under != null && !!me.exitAt, mv = visOf(r, me);
     return {
@@ -418,7 +480,7 @@
       corrupt: corruptFor(n), min: MIN, maxBots: BOTS.length, winner: fin ? r.winner : null, why: fin ? r.why : null, result: r.phase === 'result' ? r.result : null, log: r.log,
       meet: !lob && !roam && !fin ? r.meet : null,
       me: {
-        id: me.id, role: me.role, alive: me.alive, vote: me.vote, ready: me.ready, work: me.work, steals: me.steals, pts: me.pts || 0,
+        id: me.id, pin: me.pin, role: me.role, alive: me.alive, vote: me.vote, ready: me.ready, work: me.work, steals: me.steals, pts: me.pts || 0,
         x: rd(me.x), y: rd(me.y), vx: rd(me.vx || 0), vy: rd(me.vy || 0), task: me.task, under: me.under, travel: !!me.exitAt, to: me.exitAt ? me.exitTo : null,
         act: me.act ? { k: me.act.k, id: me.act.id, left: Math.max(0, me.act.until - now), dur: me.act.dur } : null,
         vis: mv, stealCd: Math.max(0, (me.stealCd || 0) - now), holeCd: Math.max(0, (me.holeCd || 0) - now), bells: me.bells || 0,
@@ -434,9 +496,10 @@
         ...(fin ? { work: p.work, steals: p.steals, pts: p.pts || 0, bon: p.bon } : {})
       })),
       stat: fin ? r.stat : null,
+      reqs: r.host === me.id ? r.wait.filter(w => !w.no).map(w => ({ id: w.id, name: w.name })) : [],
       msgs: r.msgs.filter(m => m.i > since)
     };
   }
-  const E = { create, join, act, view, tick, rooms, MAP, findPath, T };
+  const E = { create, join, rejoin, status, act, view, tick, rooms, MAP, findPath, T };
   if (typeof module !== 'undefined' && module.exports) module.exports = E; else root.Engine = E;
 })(globalThis);
