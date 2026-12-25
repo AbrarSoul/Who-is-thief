@@ -193,7 +193,7 @@
     const bad = new Set(shuffle(r.players.slice()).sort((a, b) => (a.tc || 0) - (b.tc || 0)).slice(0, corruptFor(n)).map(p => p.id));
     r.players.forEach(p => Object.assign(p, { role: bad.has(p.id) ? 'corrupt' : 'honest', alive: true, work: 0, steals: 0, pts: 0, bells: 1, stealCd: now + T.first, holeCd: 0, task: -1 }));
     r.players.forEach(p => { if (p.role === 'corrupt') p.tc = (p.tc || 0) + 1; });
-    r.stat = { votes: {}, meets: [], near: {}, names: {} }; r.pend = 0; r.flushAt = now + 15000; r.saboOk = now + 30000;
+    r.stat = { votes: {}, meets: [], near: {}, names: {} }; r.pend = r.pendLoss = 0; r.flushAt = now + 15000; r.saboOk = now + 30000;
     r.players.forEach(p => { p.bon = { surv: 0, frame: 0, sabo: 0, fix: 0 }; });
     r.start = r.town = startFor(r); r.gain = TUNE.gain * (1 + corruptFor(n)) / (n - corruptFor(n)); r.goal = r.start + 15; r.round = 0; r.roamLeft = T.game;
     r.log = []; r.winner = r.result = null; r.msgs = []; r.last = now;
@@ -205,7 +205,7 @@
   }
   function meeting(r, p, reason, info, now) {
     if (now < r.meetOk) fail('একটু আগেই মিটিং হয়েছে, কয়েক সেকেন্ড পরে চেষ্টা করুন');
-    r.round++; r.meet = { by: p.id, reason, info }; r.pend = 0;
+    r.round++; r.meet = { by: p.id, reason, info }; r.pend = r.pendLoss = 0;
     r.log.push({ round: r.round, reason, by: p.name, info, out: null, role: null, town: r.town });
     r.players.forEach(q => { q.act = null; q.path = []; q.vx = q.vy = 0; });
     say(r, null, reason === 'bell' ? `${p.name} ঘণ্টা বাজিয়ে মিটিং ডেকেছে!` : reason === 'loot' ? `${p.name} খুঁজে পেয়েছে: ${info} লুট হয়েছে!` : `${p.name} রিপোর্ট করেছে! সে কিছু একটা দেখেছে।`);
@@ -255,8 +255,10 @@
     } else if (a.k === 'fix') {
       if (r.dark) { r.dark = false; p.pts++; p.bon.fix++; say(r, null, `${p.name} বাতি ঠিক করেছে! শহর আবার আলোকিত`); }
     } else if (a.k === 'steal') {
-      r.town = Math.max(0, r.town - DMG); p.steals++; p.pts += 2; p.stealCd = now + T.stealCd; r.shopCd[a.id] = now + T.shopCd; r.loot[a.id] = now + T.loot;
-      say(r, null, `শহরের কোথাও চুরি হয়েছে! শহর ${DMG} পয়েন্ট হারাল`);
+      // Nobody is told. The loss shows in the town score only at the next 15-second update, mixed in with the work done;
+      // honest people have to find the looted shop or catch the thief in the act.
+      const lost = Math.min(DMG, r.town); r.town -= lost; r.pendLoss = (r.pendLoss || 0) + lost;
+      p.steals++; p.pts += 2; p.stealCd = now + T.stealCd; r.shopCd[a.id] = now + T.shopCd; r.loot[a.id] = now + T.loot;
     }
   }
   function surface(r, p, now) { p.under = null; p.holeCd = now + T.holeCd; witness(r, p, 'hole', now); }
@@ -336,7 +338,7 @@
   }
   function roam(r, now, dt) {
     r.roamLeft -= dt;
-    if (now >= r.flushAt) { r.pend = 0; r.flushAt = now + 15000; }
+    if (now >= r.flushAt) { r.pend = r.pendLoss = 0; r.flushAt = now + 15000; }
     if (r.dark && now >= r.darkUntil) { r.dark = false; say(r, null, 'বাতি আবার নিজে থেকেই জ্বলে উঠেছে'); }
     bots(r, now); if (r.phase !== 'roam') return;
     for (const p of r.players) {
@@ -476,7 +478,7 @@
     const blind = roam && me.alive && me.under != null && !!me.exitAt, mv = visOf(r, me);
     return {
       code: r.code, phase: r.phase, round: r.round, left: Math.max(0, r.until - now), host: r.host, mins: r.mins, adj: r.adj,
-      town: lob ? startFor(r) : Math.floor(Math.max(0, r.town - (roam ? r.pend || 0 : 0)) + 1e-9), start: lob ? startFor(r) : r.start, goal: lob ? startFor(r) + 15 : r.goal, roamLeft: Math.max(0, r.roamLeft || 0), meetOk: Math.max(0, (r.meetOk || 0) - now),
+      town: lob ? startFor(r) : Math.floor(Math.max(0, r.town - (roam ? (r.pend || 0) - (r.pendLoss || 0) : 0)) + 1e-9), start: lob ? startFor(r) : r.start, goal: lob ? startFor(r) + 15 : r.goal, roamLeft: Math.max(0, r.roamLeft || 0), meetOk: Math.max(0, (r.meetOk || 0) - now),
       corrupt: corruptFor(n), min: MIN, maxBots: BOTS.length, winner: fin ? r.winner : null, why: fin ? r.why : null, result: r.phase === 'result' ? r.result : null, log: r.log,
       meet: !lob && !roam && !fin ? r.meet : null,
       me: {
